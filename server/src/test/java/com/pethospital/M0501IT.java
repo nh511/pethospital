@@ -1,5 +1,7 @@
 package com.pethospital;
 
+import javax.sql.DataSource;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -64,8 +66,8 @@ class M0501IT {
     Rs256AccessTokenIssuer tokenIssuer;
 
     @AfterAll
-    static void stopIsolatedMySql() {
-        MYSQL.close();
+    static void stopIsolatedMySql(@Autowired DataSource dataSource) throws Exception {
+        MYSQL.close(dataSource);
     }
 
     @BeforeEach
@@ -131,7 +133,7 @@ class M0501IT {
 
         MvcResult first = list(OWNER_ONE, SESSION_ONE, "ACTIVE", 1, 1)
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("2"))
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(2))
             .andExpect(jsonPath("$.data.items.length()").value(1))
             .andReturn();
         String firstId = objectMapper.readTree(first.getResponse().getContentAsString())
@@ -143,11 +145,11 @@ class M0501IT {
             .path("data").path("items").path(0).path("id").asText()).isEqualTo(firstId);
         list(OWNER_ONE, SESSION_ONE, "ARCHIVED", 1, 20)
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("1"))
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(1))
             .andExpect(jsonPath("$.data.items[0].name").value("宠物甲"));
         list(OWNER_TWO, SESSION_TWO, null, 1, 20)
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("0"));
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(0));
     }
 
     @Test

@@ -2,11 +2,28 @@ package com.pethospital.reporting;
 
 import com.pethospital.reporting.ReportDtos.AppointmentCohort;
 import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.stereotype.Component;
 
 @Component
 public final class ReportQuerySupport {
+    static MapSqlParameterSource utcWindow(ReportRange range) {
+        return new MapSqlParameterSource()
+            .addValue("from", utcBoundary(range.fromInclusive()))
+            .addValue("to", utcBoundary(range.toExclusive()));
+    }
+
+    static LocalDateTime utcBoundary(Instant instant) {
+        // MySQL stores whole milliseconds. Ceiling keeps each half-open comparison exact.
+        Instant millis = instant.truncatedTo(ChronoUnit.MILLIS);
+        return LocalDateTime.ofInstant(millis.equals(instant) ? millis : millis.plusMillis(1), ZoneOffset.UTC);
+    }
+
     public QueryWindow appointmentWindow(ReportRange range, AppointmentCohort cohort) {
         Objects.requireNonNull(range, "range");
         Objects.requireNonNull(cohort, "cohort");

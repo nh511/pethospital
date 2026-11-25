@@ -16,6 +16,9 @@ const implementedOperations = new Set([
   'POST /auth/user/login',
   'POST /auth/wechat/login',
   'POST /auth/web/login',
+  'POST /auth/refresh',
+  'POST /auth/logout',
+  'POST /me/change-password',
   'GET /me',
   'PATCH /me',
   'GET /me/menus',
@@ -133,6 +136,31 @@ const implementedOperations = new Set([
   'PATCH /staff/knowledge/versions/{knowledgeVersionId}',
   'POST /staff/knowledge/versions/{knowledgeVersionId}/submit-review',
   'POST /staff/knowledge/versions/{knowledgeVersionId}/review',
+  'POST /staff/knowledge/versions/{knowledgeVersionId}/index-jobs',
+  'GET /staff/knowledge/index-jobs/{jobId}',
+  'POST /staff/knowledge/documents/{documentId}/publish',
+  'POST /staff/knowledge/documents/{documentId}/offline',
+  'POST /staff/knowledge/search-preview',
+  'GET /ai/sessions',
+  'POST /ai/sessions',
+  'GET /ai/sessions/{sessionId}',
+  'POST /ai/sessions/{sessionId}/close',
+  'POST /ai/sessions/{sessionId}/messages',
+  'GET /ai/sessions/{sessionId}/messages',
+  'GET /ai/messages/{messageId}',
+  'GET /ai/messages/{messageId}/references',
+  'POST /ai/messages/{messageId}/retry',
+  'GET /staff/appointments/{appointmentId}/ai-session',
+  'GET /admin/ai/sessions',
+  'GET /admin/ai/sessions/{sessionId}',
+  'GET /admin/reports/overview',
+  'GET /admin/reports/appointments',
+  'GET /admin/reports/doctors',
+  'GET /admin/reports/ai',
+  'GET /admin/reports/model-usage',
+  'GET /admin/reports/pets',
+  'GET /admin/reports/content',
+  'GET /staff/reports/workload',
   'POST /staff/triage-rules',
   'GET /staff/triage-rules/{ruleId}',
   'PATCH /staff/triage-rules/{ruleId}',
@@ -214,8 +242,8 @@ function schemas() {
     followupAdvice: { type: 'string', maxLength: 10000, nullable: true },
     followupAt: { type: 'string', format: 'date-time', nullable: true },
   }
-  const strictObject = (properties) => ({
-    type: 'object', additionalProperties: false, required: Object.keys(properties), properties,
+  const strictObject = (properties, required = Object.keys(properties)) => ({
+    type: 'object', additionalProperties: false, required, properties,
   })
   const medicalReadContent = strictObject({
     medicalRecord: ref('MedicalRecordView'), attachmentIds: { type: 'array', items: ref('Id') },
@@ -232,6 +260,7 @@ function schemas() {
   const success = (name) => strictObject({
     code: { type: 'string', enum: ['OK'] }, message: { type: 'string' }, data: ref(name), traceId: { type: 'string' },
   })
+  const aiAnswerLines = { type: 'array', maxItems: 6, items: { type: 'string', minLength: 1, maxLength: 400 } }
   const knowledgeDocumentFields = {
     title: { type: 'string', minLength: 1, maxLength: 255 },
     speciesCode: { type: 'string', pattern: '^[A-Za-z0-9_]{2,32}$' },
@@ -350,6 +379,18 @@ function schemas() {
       },
       example: { code: 'temporary-code-from-wx-login', privacyPolicyVersion: '2026-10' },
     },
+    AuthRefreshInput: strictObject({
+      refreshToken: { type: 'string', minLength: 43, maxLength: 43, pattern: '^[A-Za-z0-9_-]{43}$' },
+    }),
+    AuthChangePasswordInput: strictObject({
+      oldPassword: { type: 'string', maxLength: 72, format: 'password' },
+      newPassword: { type: 'string', minLength: 8, maxLength: 72, format: 'password' },
+      code: { type: 'string', maxLength: 256 },
+    }, ['newPassword']),
+    AuthLogoutResult: strictObject({ loggedOut: { type: 'boolean' } }),
+    AuthChangePasswordResult: strictObject({ passwordChanged: { type: 'boolean' } }),
+    AuthLogoutResponse: success('AuthLogoutResult'),
+    AuthChangePasswordResponse: success('AuthChangePasswordResult'),
     VersionCommand: {
       type: 'object',
       additionalProperties: true,
@@ -394,6 +435,9 @@ function schemas() {
         address: { type: 'string', example: '示例市示例路1号' },
         phone: { type: 'string', example: '010-00000000' },
         businessHours: { type: 'string', example: '09:00-18:00' },
+        latitude: { type: 'number', nullable: true, minimum: -90, maximum: 90, description: '可选GCJ02纬度，须与经度同时配置；未配置返回null。' },
+        longitude: { type: 'number', nullable: true, minimum: -180, maximum: 180, description: '可选GCJ02经度，须与纬度同时配置；未配置返回null。' },
+        mapCoordinateSystem: { type: 'string', enum: ['GCJ02'] },
       },
     },
     HospitalResponse: {
@@ -2315,6 +2359,251 @@ function schemas() {
       reviewerUserId: nullableId, reviewedAt: nullableTime, version: rowVersion,
     }),
     KnowledgeReviewResponse: success('KnowledgeReviewReceipt'),
+    KnowledgeIndexInput: strictObject({
+      version: rowVersion, embeddingProfile: { type: 'string', pattern: '^[0-9a-f]{64}$' },
+    }),
+    KnowledgeIndexReceipt: strictObject({ jobId: ref('Id') }),
+    KnowledgeIndexJob: strictObject({
+      jobId: ref('Id'), knowledgeVersionId: ref('Id'), embeddingProfile: { type: 'string', pattern: '^[0-9a-f]{64}$' },
+      status: { type: 'string', enum: ['QUEUED', 'RUNNING', 'READY', 'FAILED'] },
+      expectedChunks: { type: 'integer', minimum: 0 }, indexedChunks: { type: 'integer', minimum: 0 },
+      attemptNo: { type: 'integer', minimum: 1 }, errorCode: { type: 'string', maxLength: 64, nullable: true },
+      startedAt: nullableTime, finishedAt: nullableTime,
+    }),
+    KnowledgeIndexReceiptResponse: success('KnowledgeIndexReceipt'),
+    KnowledgeIndexJobResponse: success('KnowledgeIndexJob'),
+    KnowledgePublishInput: strictObject({ version: rowVersion, knowledgeVersionId: ref('Id') }),
+    KnowledgeOfflineInput: strictObject({ version: rowVersion, reason: { type: 'string', minLength: 1, maxLength: 500 } }),
+    KnowledgePublication: strictObject({
+      documentId: ref('Id'), status: { type: 'string', enum: ['PUBLISHED', 'OFFLINE'] },
+      activeVersionId: ref('Id'), version: rowVersion,
+    }),
+    KnowledgePublicationResponse: success('KnowledgePublication'),
+    KnowledgeSearchInput: {
+      ...strictObject({
+        query: { type: 'string', minLength: 1, maxLength: 480 },
+        speciesCode: { type: 'string', pattern: '^[A-Za-z0-9_]{2,32}$' },
+        topK: { type: 'integer', minimum: 1, maximum: 10, default: 5, nullable: true },
+      }),
+      required: ['query', 'speciesCode'],
+    },
+    KnowledgeSearchCandidate: strictObject({
+      chunkId: ref('Id'), documentId: ref('Id'), knowledgeVersionId: ref('Id'), title: { type: 'string' },
+      speciesCode: { type: 'string' }, categoryCode: { type: 'string' }, sourceTitle: { type: 'string' },
+      sourceUrl: { type: 'string', format: 'uri', nullable: true }, sourceFileId: nullableId, content: { type: 'string' },
+      score: { type: 'number', minimum: 0, maximum: 1, description: '余弦检索相关性' },
+    }),
+    KnowledgeSearchResult: strictObject({
+      status: { type: 'string', enum: ['FOUND', 'INSUFFICIENT'] },
+      message: { type: 'string', nullable: true },
+      candidates: { type: 'array', maxItems: 10, items: ref('KnowledgeSearchCandidate') },
+    }),
+    KnowledgeSearchResponse: success('KnowledgeSearchResult'),
+    AiSessionCreateInput: {
+      ...strictObject({ petId: ref('Id'), title: { type: 'string', maxLength: 128, nullable: true } }),
+      required: ['petId'],
+    },
+    AiSessionCloseInput: strictObject({ version: rowVersion }),
+    AiSessionPetSnapshot: strictObject({
+      source: { type: 'string', enum: ['PET_PROFILE', 'LEGACY_SNAPSHOT'] },
+      petVersion: { ...rowVersion, nullable: true }, capturedAt: ref('DateTime'),
+      speciesCode: { type: 'string', nullable: true }, breed: { type: 'string', nullable: true },
+      sex: { type: 'string', nullable: true }, birthDate: { type: 'string', format: 'date', nullable: true },
+      neutered: { type: 'string', nullable: true },
+    }),
+    AiSessionView: strictObject({
+      sessionId: ref('Id'), petId: ref('Id'), title: { type: 'string' },
+      status: { type: 'string', enum: ['OPEN', 'CLOSED'] }, petSnapshot: ref('AiSessionPetSnapshot'),
+      lastMessageAt: nullableTime, summaryUpdatedAt: nullableTime,
+      riskLevel: { type: 'string', enum: ['EMERGENCY', 'URGENT', 'ROUTINE', 'UNKNOWN'], nullable: true },
+      version: rowVersion, createdAt: ref('DateTime'), updatedAt: ref('DateTime'),
+    }),
+    AiSessionPage: paged('AiSessionView'),
+    AiSessionResponse: success('AiSessionView'),
+    AiSessionPageResponse: success('AiSessionPage'),
+    AiMessageGeneratedAnswer: strictObject({
+      riskReasons: aiAnswerLines, possibleCauses: aiAnswerLines, followupQuestions: aiAnswerLines,
+      careAdvice: aiAnswerLines, avoidActions: aiAnswerLines, appointmentRecommended: { type: 'boolean' },
+    }),
+    AiMessageHospitalContact: strictObject({
+      name: { type: 'string' }, address: { type: 'string' }, phone: { type: 'string' }, businessHours: { type: 'string' },
+    }),
+    AiMessageRuleAnswer: strictObject({
+      fixedAdvice: { type: 'string' }, hospitalContact: ref('AiMessageHospitalContact'),
+      appointmentRecommended: { type: 'boolean' },
+    }),
+    AiMessageAnswer: { oneOf: [ref('AiMessageGeneratedAnswer'), ref('AiMessageRuleAnswer')] },
+    AiMessageView: strictObject({
+      id: ref('Id'), sessionId: ref('Id'), seqNo: { type: 'integer', minimum: 1 },
+      role: { type: 'string', enum: ['USER', 'ASSISTANT'] },
+      source: { type: 'string', enum: ['USER', 'MODEL', 'RULE', 'FALLBACK'] },
+      content: { type: 'string' }, processingStatus: ref('AiMessageProcessingStatus'),
+      generationNo: rowVersion, version: rowVersion, replyToId: nullableId,
+      riskLevel: { type: 'string', enum: ['EMERGENCY', 'URGENT', 'ROUTINE', 'UNKNOWN'], nullable: true },
+      disclaimer: { type: 'string', nullable: true }, errorCode: { type: 'string', nullable: true },
+      createdAt: ref('DateTime'), updatedAt: ref('DateTime'), answer: { allOf: [ref('AiMessageAnswer')], nullable: true },
+    }),
+    AiMessageProcessingStatus: { type: 'string', enum: ['QUEUED', 'PROCESSING', 'COMPLETED', 'FAILED', 'FAILED_UNKNOWN'] },
+    AiMessagePage: strictObject({
+      items: { type: 'array', maxItems: 100, items: ref('AiMessageView') },
+      nextAfterSeq: { type: 'integer', minimum: 0 }, hasMore: { type: 'boolean' },
+    }),
+    AiMessageReference: strictObject({
+      id: ref('Id'), documentId: ref('Id'), knowledgeVersionId: ref('Id'), chunkId: ref('Id'),
+      rank: { type: 'integer', minimum: 1 }, score: { type: 'number' }, title: { type: 'string' },
+      source: { type: 'string', nullable: true }, content: { type: 'string' },
+    }),
+    AiMessageDetail: strictObject({
+      messageId: ref('Id'), sessionId: ref('Id'), processingStatus: ref('AiMessageProcessingStatus'),
+      generationNo: rowVersion, version: rowVersion, errorCode: { type: 'string', nullable: true },
+      userMessage: { type: 'string', nullable: true },
+      reply: { allOf: [ref('AiMessageView')], nullable: true },
+      references: { type: 'array', items: ref('AiMessageReference') },
+    }),
+    AiMessagePageResponse: success('AiMessagePage'),
+    AiMessageDetailResponse: success('AiMessageDetail'),
+    AiMessageReferences: { type: 'array', maxItems: 5, items: ref('AiMessageReference') },
+    AiMessageReferencesResponse: success('AiMessageReferences'),
+    AiMessageRetryInput: strictObject({ version: rowVersion }),
+    AiConsultationSummary: strictObject({
+      sessionId: ref('Id'), petId: ref('Id'), status: { type: 'string', enum: ['OPEN', 'CLOSED'] },
+      createdAt: ref('DateTime'), lastMessageAt: nullableTime, version: rowVersion,
+    }),
+    AiConsultationAuditPage: paged('AiConsultationSummary'),
+    AiConsultationTranscriptReference: strictObject({
+      assistantMessageId: ref('Id'), reference: ref('AiMessageReference'),
+    }),
+    AiConsultationTranscript: strictObject({
+      session: ref('AiConsultationSummary'), messages: ref('AiMessagePage'),
+      references: { type: 'array', items: ref('AiConsultationTranscriptReference') },
+    }),
+    AiConsultationPromptMessage: strictObject({
+      role: { type: 'string', enum: ['system', 'user', 'assistant'] }, content: { type: 'string' },
+    }),
+    AiConsultationRetrievalTrace: {
+      type: 'object', additionalProperties: false, properties: {
+        status: { type: 'string', enum: ['FOUND', 'INSUFFICIENT', 'UNAVAILABLE'] },
+        fingerprint: { type: 'string', pattern: '^[0-9a-f]{64}$' },
+        sourceLength: rowVersion, queryLength: rowVersion, shortened: { type: 'boolean' },
+      },
+    },
+    AiConsultationInputSnapshot: {
+      type: 'object', additionalProperties: false, properties: {
+        summaryThroughSeq: rowVersion, previousBoundary: rowVersion, throughSeq: rowVersion, summaryVersion: rowVersion,
+        messages: { type: 'array', items: ref('AiConsultationPromptMessage') },
+        retrieval: ref('AiConsultationRetrievalTrace'), referenceChunkIds: { type: 'array', items: ref('Id') },
+      },
+    },
+    AiConsultationCallSummary: strictObject({
+      id: ref('Id'), kind: { type: 'string', enum: ['GENERATION', 'SUMMARY', 'EMBEDDING'] },
+      provider: { type: 'string' }, model: { type: 'string' },
+      status: { type: 'string', enum: ['CALLING', 'COMPLETED', 'FAILED', 'FAILED_UNKNOWN'] }, generationNo: rowVersion,
+      promptTokens: { ...rowVersion, nullable: true }, completionTokens: { ...rowVersion, nullable: true },
+      cachedTokens: { ...rowVersion, nullable: true },
+      latencyMs: { type: 'integer', format: 'int64', minimum: 0, nullable: true },
+      startedAt: nullableTime, finishedAt: nullableTime, errorCode: { type: 'string', nullable: true },
+      inputSnapshot: { allOf: [ref('AiConsultationInputSnapshot')], nullable: true },
+    }),
+    AiConsultationAuditDetail: strictObject({
+      transcript: ref('AiConsultationTranscript'), calls: { type: 'array', maxItems: 100, items: ref('AiConsultationCallSummary') },
+      hasMoreCalls: { type: 'boolean' },
+    }),
+    AiConsultationTranscriptResponse: success('AiConsultationTranscript'),
+    AiConsultationAuditPageResponse: success('AiConsultationAuditPage'),
+    AiConsultationAuditDetailResponse: success('AiConsultationAuditDetail'),
+    ReportMetric: strictObject({
+      numerator: { type: 'integer', format: 'int64', minimum: 0 },
+      denominator: { type: 'integer', format: 'int64', minimum: 0, nullable: true },
+      value: { type: 'number', minimum: 0, nullable: true },
+    }),
+    ReportMetadata: strictObject({
+      timezone: { type: 'string', enum: ['Asia/Shanghai'] },
+      from: ref('DateTime'), to: ref('DateTime'), generatedAt: ref('DateTime'),
+      cohortBasis: { type: 'string', enum: ['CREATED', 'SCHEDULED'], nullable: true },
+    }),
+    ReportAiOverview: strictObject({
+      sessions: ref('ReportMetric'), owners: ref('ReportMetric'),
+      turns: ref('ReportMetric'), completedTurns: ref('ReportMetric'),
+    }),
+    ReportOverview: strictObject({
+      metadata: ref('ReportMetadata'), newAccounts: ref('ReportMetric'), activeAccounts: ref('ReportMetric'),
+      newPets: ref('ReportMetric'), newAppointments: ref('ReportMetric'), currentPendingAppointments: ref('ReportMetric'),
+      ai: ref('ReportAiOverview'),
+    }),
+    ReportAppointmentStatusCount: strictObject({
+      status: ref('AppointmentStatus'), count: { type: 'integer', format: 'int64', minimum: 0 },
+    }),
+    ReportCreatedCohort: strictObject({
+      metadata: ref('ReportMetadata'), total: ref('ReportMetric'), confirmationRate: ref('ReportMetric'),
+      statusCounts: { type: 'array', items: ref('ReportAppointmentStatusCount') },
+    }),
+    ReportScheduledCohort: strictObject({
+      metadata: ref('ReportMetadata'), total: ref('ReportMetric'), completionRate: ref('ReportMetric'),
+      cancellationRate: ref('ReportMetric'), noShowRate: ref('ReportMetric'), unresolved: ref('ReportMetric'),
+      statusCounts: { type: 'array', items: ref('ReportAppointmentStatusCount') },
+    }),
+    ReportTimeBucket: strictObject({ from: ref('DateTime'), to: ref('DateTime'), label: { type: 'string' } }),
+    ReportAppointmentTrend: strictObject({
+      bucket: ref('ReportTimeBucket'), createdCount: { type: 'integer', format: 'int64', minimum: 0 },
+      scheduledEndedCount: { type: 'integer', format: 'int64', minimum: 0 },
+    }),
+    ReportAppointments: strictObject({
+      createdCohort: ref('ReportCreatedCohort'), scheduledCohort: ref('ReportScheduledCohort'),
+      trend: { type: 'array', items: ref('ReportAppointmentTrend') },
+    }),
+    ReportDoctorRow: strictObject({
+      doctorId: ref('Id'), doctorName: { type: 'string' }, completed: ref('ReportMetric'),
+      currentPending: ref('ReportMetric'), averageConfirmationMilliseconds: ref('ReportMetric'),
+    }),
+    ReportDoctors: strictObject({
+      metadata: ref('ReportMetadata'), items: { type: 'array', items: ref('ReportDoctorRow') },
+    }),
+    ReportWorkload: strictObject({
+      metadata: ref('ReportMetadata'), doctorId: ref('Id'), completed: ref('ReportMetric'), currentPending: ref('ReportMetric'),
+    }),
+    ReportOverviewResponse: success('ReportOverview'),
+    ReportAppointmentsResponse: success('ReportAppointments'),
+    ReportDoctorsResponse: success('ReportDoctors'),
+    ReportWorkloadResponse: success('ReportWorkload'),
+    ReportAiUsage: strictObject({
+      metadata: ref('ReportMetadata'), usage: ref('ReportAiOverview'),
+      emergencyRate: ref('ReportMetric'), sevenDayAppointmentConversion: ref('ReportMetric'),
+    }),
+    ReportTokenTotal: strictObject({
+      total: { type: 'integer', format: 'int64', minimum: 0, nullable: true },
+      knownCalls: { type: 'integer', format: 'int64', minimum: 0 },
+    }),
+    ReportModelRow: strictObject({
+      provider: { type: 'string', maxLength: 64 }, model: { type: 'string', maxLength: 128 },
+      callKind: { type: 'string', enum: ['GENERATION', 'SUMMARY', 'EMBEDDING'] }, successRate: ref('ReportMetric'),
+      latencySamples: { type: 'integer', format: 'int64', minimum: 0 },
+      p50LatencyMilliseconds: { type: 'integer', format: 'int64', minimum: 0, nullable: true },
+      p95LatencyMilliseconds: { type: 'integer', format: 'int64', minimum: 0, nullable: true },
+      promptTokens: ref('ReportTokenTotal'), completionTokens: ref('ReportTokenTotal'), cachedTokens: ref('ReportTokenTotal'),
+    }),
+    ReportModelUsage: strictObject({
+      metadata: ref('ReportMetadata'), items: { type: 'array', items: ref('ReportModelRow') },
+    }),
+    ReportAiUsageResponse: success('ReportAiUsage'),
+    ReportModelUsageResponse: success('ReportModelUsage'),
+    ReportDistributionCount: strictObject({ code: { type: 'string' }, count: ref('ReportMetric') }),
+    ReportPetDistribution: strictObject({
+      metadata: ref('ReportMetadata'), snapshotDate: ref('LocalDate'), activePets: ref('ReportMetric'),
+      species: { type: 'array', items: ref('ReportDistributionCount') },
+      ages: { type: 'array', items: ref('ReportDistributionCount') },
+      symptoms: { type: 'array', maxItems: 20, items: ref('ReportDistributionCount') },
+    }),
+    ReportContentTrend: strictObject({ bucket: ref('ReportTimeBucket'), views: ref('ReportMetric') }),
+    ReportGuideRank: strictObject({
+      guideId: ref('Id'), title: { type: 'string', maxLength: 255 }, views: ref('ReportMetric'),
+    }),
+    ReportContentDistribution: strictObject({
+      metadata: ref('ReportMetadata'), totalViews: ref('ReportMetric'),
+      trend: { type: 'array', items: ref('ReportContentTrend') },
+      guideRanking: { type: 'array', maxItems: 20, items: ref('ReportGuideRank') },
+    }),
+    ReportPetDistributionResponse: success('ReportPetDistribution'),
+    ReportContentDistributionResponse: success('ReportContentDistribution'),
     KnowledgeCreatedDocumentResponse: success('KnowledgeCreatedDocument'),
     KnowledgeCreatedVersionResponse: success('KnowledgeCreatedVersion'),
     KnowledgeDocumentPageResponse: success('KnowledgeDocumentPage'),
@@ -2398,10 +2687,10 @@ function schemas() {
       },
     },
     ScreeningAnswers: {
-      type: 'object',
-      additionalProperties: true,
+      type: 'object', nullable: true, maxProperties: 50,
+      additionalProperties: { type: 'string', minLength: 1, maxLength: 64 },
       properties: {
-        consciousness: { type: 'string' },
+        consciousness: { type: 'string', minLength: 1, maxLength: 64 },
         breathingDifficulty: { type: 'string', enum: ['YES', 'NO', 'UNKNOWN'] },
         uncontrolledBleeding: { type: 'string', enum: ['YES', 'NO', 'UNKNOWN'] },
         suspectedPoisoning: { type: 'string', enum: ['YES', 'NO', 'UNKNOWN'] },
@@ -2716,6 +3005,8 @@ function requiresIdempotency(method, apiPath) {
     '/auth/wechat/login',
     '/auth/web/login',
     '/auth/refresh',
+    '/auth/logout',
+    '/me/change-password',
     '/admin/users',
     '/admin/roles',
     '/admin/menus',
@@ -2727,6 +3018,13 @@ function isAppointmentChangeCollection(apiPath) {
 }
 
 function requestSchema(method, apiPath) {
+  if (method === 'POST' && apiPath === '/ai/messages/{messageId}/retry') return 'AiMessageRetryInput'
+  if (method === 'POST' && apiPath === '/ai/sessions') return 'AiSessionCreateInput'
+  if (method === 'POST' && apiPath === '/ai/sessions/{sessionId}/close') return 'AiSessionCloseInput'
+  if (method === 'POST' && apiPath === '/staff/knowledge/versions/{knowledgeVersionId}/index-jobs') return 'KnowledgeIndexInput'
+  if (method === 'POST' && apiPath === '/staff/knowledge/documents/{documentId}/publish') return 'KnowledgePublishInput'
+  if (method === 'POST' && apiPath === '/staff/knowledge/documents/{documentId}/offline') return 'KnowledgeOfflineInput'
+  if (method === 'POST' && apiPath === '/staff/knowledge/search-preview') return 'KnowledgeSearchInput'
   if (method === 'POST' && apiPath === '/staff/knowledge/versions/{knowledgeVersionId}/submit-review') {
     return 'KnowledgeSubmitReviewInput'
   }
@@ -2742,6 +3040,9 @@ function requestSchema(method, apiPath) {
   if (apiPath === '/auth/user/register') return 'RegisterInput'
   if (apiPath === '/auth/user/login' || apiPath === '/auth/web/login') return 'LoginInput'
   if (apiPath === '/auth/wechat/login') return 'WechatLoginInput'
+  if (apiPath === '/auth/refresh') return 'AuthRefreshInput'
+  if (apiPath === '/auth/logout') return null
+  if (apiPath === '/me/change-password') return 'AuthChangePasswordInput'
   if (method === 'POST' && apiPath === '/pets') return 'PetInput'
   if (method === 'PATCH' && apiPath === '/pets/{petId}') return 'PetUpdateInput'
   if (method === 'POST' && apiPath === '/pets/{petId}/archive') return 'PetArchiveInput'
@@ -2810,6 +3111,31 @@ function requestSchema(method, apiPath) {
 }
 
 function responseSchema(method, apiPath, detail) {
+  if (method === 'GET' && apiPath === '/admin/reports/overview') return 'ReportOverviewResponse'
+  if (method === 'GET' && apiPath === '/admin/reports/appointments') return 'ReportAppointmentsResponse'
+  if (method === 'GET' && apiPath === '/admin/reports/doctors') return 'ReportDoctorsResponse'
+  if (method === 'GET' && apiPath === '/admin/reports/ai') return 'ReportAiUsageResponse'
+  if (method === 'GET' && apiPath === '/admin/reports/model-usage') return 'ReportModelUsageResponse'
+  if (method === 'GET' && apiPath === '/admin/reports/pets') return 'ReportPetDistributionResponse'
+  if (method === 'GET' && apiPath === '/admin/reports/content') return 'ReportContentDistributionResponse'
+  if (method === 'GET' && apiPath === '/staff/reports/workload') return 'ReportWorkloadResponse'
+  if (method === 'GET' && apiPath === '/staff/appointments/{appointmentId}/ai-session') return 'AiConsultationTranscriptResponse'
+  if (method === 'GET' && apiPath === '/admin/ai/sessions') return 'AiConsultationAuditPageResponse'
+  if (method === 'GET' && apiPath === '/admin/ai/sessions/{sessionId}') return 'AiConsultationAuditDetailResponse'
+  if (method === 'POST' && apiPath === '/ai/messages/{messageId}/retry') return 'MessageAcceptedResponse'
+  if (method === 'GET' && apiPath === '/ai/sessions/{sessionId}/messages') return 'AiMessagePageResponse'
+  if (method === 'GET' && apiPath === '/ai/messages/{messageId}') return 'AiMessageDetailResponse'
+  if (method === 'GET' && apiPath === '/ai/messages/{messageId}/references') return 'AiMessageReferencesResponse'
+  if (method === 'GET' && apiPath === '/ai/sessions') return 'AiSessionPageResponse'
+  if ((method === 'POST' && ['/ai/sessions', '/ai/sessions/{sessionId}/close'].includes(apiPath))
+      || (method === 'GET' && apiPath === '/ai/sessions/{sessionId}')) return 'AiSessionResponse'
+  if (method === 'POST' && apiPath === '/staff/knowledge/versions/{knowledgeVersionId}/index-jobs') {
+    return 'KnowledgeIndexReceiptResponse'
+  }
+  if (method === 'GET' && apiPath === '/staff/knowledge/index-jobs/{jobId}') return 'KnowledgeIndexJobResponse'
+  if (method === 'POST' && ['/staff/knowledge/documents/{documentId}/publish',
+    '/staff/knowledge/documents/{documentId}/offline'].includes(apiPath)) return 'KnowledgePublicationResponse'
+  if (method === 'POST' && apiPath === '/staff/knowledge/search-preview') return 'KnowledgeSearchResponse'
   if (method === 'POST' && /^\/staff\/knowledge\/versions\/\{knowledgeVersionId\}\/(submit-review|review)$/.test(apiPath)) {
     return 'KnowledgeReviewResponse'
   }
@@ -2829,9 +3155,12 @@ function responseSchema(method, apiPath, detail) {
   if (method === 'POST' && apiPath === '/auth/user/register') return 'UserResponse'
   if (method === 'POST' && (
     apiPath === '/auth/user/login' || apiPath === '/auth/wechat/login' || apiPath === '/auth/web/login'
+      || apiPath === '/auth/refresh'
   )) {
     return 'TokenBundleResponse'
   }
+  if (method === 'POST' && apiPath === '/auth/logout') return 'AuthLogoutResponse'
+  if (method === 'POST' && apiPath === '/me/change-password') return 'AuthChangePasswordResponse'
   if ((method === 'GET' || method === 'PATCH') && apiPath === '/me') return 'UserSelfResponse'
   if (method === 'GET' && apiPath === '/me/menus') return 'MenuTreeResponse'
   if (method === 'GET' && apiPath === '/policies/current') return 'PoliciesResponse'
@@ -2948,17 +3277,19 @@ function responseSchema(method, apiPath, detail) {
 }
 
 function successStatus(method, apiPath) {
+  if (method === 'POST' && apiPath === '/ai/messages/{messageId}/retry') return '202'
   if (method === 'POST' && apiPath === '/me/consents') return '200'
   if (method === 'POST' && apiPath === '/pets/{petId}/health-logs') return '201'
   if (method === 'POST' && apiPath === '/staff/knowledge/documents/{documentId}/versions') return '201'
   if (method === 'POST' && isAppointmentChangeCollection(apiPath)) return '201'
   if (method === 'POST' && (/\/messages$/.test(apiPath) || /\/index-jobs$/.test(apiPath))) return '202'
-  if (method === 'POST' && !/\{[^}]+}/.test(apiPath) && !/(login|refresh|logout|test|preview)$/.test(apiPath)) return '201'
+  if (method === 'POST' && !/\{[^}]+}/.test(apiPath) && !/(login|refresh|logout|change-password|test|preview)$/.test(apiPath)) return '201'
   return '200'
 }
 
 function audience(method, apiPath) {
   if (isPublic(method, apiPath)) return 'PUBLIC'
+  if (apiPath === '/auth/logout') return 'AUTHENTICATED'
   if (method === 'GET' && apiPath === '/me/menus') return 'WEB'
   if (method === 'GET' && apiPath.startsWith('/medical-records/')) return 'AUTHENTICATED'
   if (method === 'POST' && /^\/change-requests\/\{changeRequestId\}\/(accept|reject|withdraw)$/.test(apiPath)) {
@@ -2982,12 +3313,41 @@ function buildDocument(design, ownership) {
       parameters.push({ name, in: 'path', required: true, schema: ref('Id'), example: '10001' })
     }
     if (requiresIdempotency(entry.method, entry.path)) parameters.push(parameterRef('IdempotencyKey'))
-    if (entry.method === 'GET' && (/(分页|列表|历史|日志)/.test(entry.detail) || isAppointmentChangeCollection(entry.path)
+    if (entry.method === 'POST' && ['/auth/refresh', '/auth/logout'].includes(entry.path)) {
+      parameters.push({ name: 'X-CSRF-Token', in: 'header', schema: { type: 'string', minLength: 43, maxLength: 43 },
+        description: '使用 Web 刷新 Cookie 时必需，值来自同源 CSRF Cookie。' })
+    }
+    if (entry.method === 'GET' && entry.path !== '/admin/ai/sessions/{sessionId}'
+        && (/(分页|列表|历史|日志)/.test(entry.detail) || isAppointmentChangeCollection(entry.path)
+        || entry.path === '/admin/ai/sessions'
         || /\/medical-records(?:\/\{recordId\}\/versions)?$/.test(entry.path))) {
       parameters.push(parameterRef('Page'), parameterRef('PageSize'))
     }
     if (entry.method === 'GET' && entry.path === '/notices') parameters.push(parameterRef('Unread'))
     if (entry.method === 'GET' && entry.path === '/pets') parameters.push(parameterRef('PetStatus'))
+    if (entry.method === 'GET' && entry.path === '/ai/sessions') {
+      parameters.push({ name: 'petId', in: 'query', schema: ref('Id') })
+    }
+    if (entry.method === 'GET' && ['/ai/sessions/{sessionId}/messages', '/staff/appointments/{appointmentId}/ai-session',
+      '/admin/ai/sessions/{sessionId}'].includes(entry.path)) {
+      parameters.push(
+        { name: 'afterSeq', in: 'query', schema: { type: 'integer', minimum: 0, default: 0 } },
+        { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100, default: 50 } },
+      )
+    }
+    if (entry.method === 'GET' && entry.path === '/admin/ai/sessions/{sessionId}') parameters.push(parameterRef('IncludeContext'))
+    if (entry.method === 'GET' && ['/admin/reports/overview', '/admin/reports/appointments', '/admin/reports/doctors',
+      '/admin/reports/ai', '/admin/reports/model-usage', '/admin/reports/pets', '/admin/reports/content',
+      '/staff/reports/workload'].includes(entry.path)) {
+      parameters.push(
+        { name: 'from', in: 'query', required: true, schema: ref('DateTime') },
+        { name: 'to', in: 'query', required: true, schema: ref('DateTime') },
+        { name: 'granularity', in: 'query', schema: { type: 'string', enum: ['DAY', 'WEEK', 'MONTH'], default: 'DAY' } },
+      )
+    }
+    if (entry.method === 'GET' && ['/admin/reports/pets', '/admin/reports/content'].includes(entry.path)) {
+      parameters.push({ name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 20, default: 20 } })
+    }
     if (entry.method === 'GET' && entry.path === '/pets/{petId}/timeline') {
       parameters.push(parameterRef('TimelineType'), parameterRef('TimelineCursor'), parameterRef('PageSize'))
     }
@@ -3055,7 +3415,7 @@ function buildDocument(design, ownership) {
     if (parameters.length) operation.parameters = parameters
     if (bodySchema) {
       operation.requestBody = {
-        required: true,
+        required: entry.path !== '/auth/refresh',
         content: entry.path === '/files'
           ? {
               'multipart/form-data': {
@@ -3070,6 +3430,12 @@ function buildDocument(design, ownership) {
               },
             }
           : { 'application/json': { schema: ref(bodySchema) } },
+      }
+    }
+    if (entry.method === 'PATCH' && ['/me', '/pets/{petId}', '/pets/{petId}/health-logs/{logId}'].includes(entry.path)) {
+      operation['x-mini-transport'] = {
+        method: 'POST', header: { 'X-HTTP-Method-Override': 'PATCH' },
+        description: '微信原生请求不支持 PATCH 时使用。转换在认证授权前执行，只允许此三类路径，仍执行原 PATCH 的权限、版本与字段校验。',
       }
     }
     paths[entry.path] ??= {}

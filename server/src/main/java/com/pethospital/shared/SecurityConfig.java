@@ -6,6 +6,8 @@ import com.pethospital.identity.SessionJwtValidator;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.context.annotation.*;
+import org.springframework.security.authorization.AuthorityAuthorizationManager;
+import org.springframework.security.authorization.AuthorizationManagers;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -39,6 +41,9 @@ public class SecurityConfig {
                 "/api/v1/auth/user/login",
                 "/api/v1/auth/wechat/login",
                 "/api/v1/auth/web/login",
+                "/api/v1/auth/refresh",
+                "/api/v1/auth/logout",
+                "/api/v1/me/change-password",
                 "/api/v1/me",
                 "/api/v1/me/consents",
                 "/api/v1/files/**",
@@ -64,7 +69,8 @@ public class SecurityConfig {
                     "/api/v1/auth/user/register",
                     "/api/v1/auth/user/login",
                     "/api/v1/auth/wechat/login",
-                    "/api/v1/auth/web/login"
+                    "/api/v1/auth/web/login",
+                    "/api/v1/auth/refresh"
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/admin/users", "/api/v1/admin/users/*")
                     .access((authentication, context) -> permissions.decide(
@@ -92,9 +98,13 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/admin/pets/*")
                     .access((authentication, context) -> permissions.decide(
                         authentication.get(), BackendPermissionCatalog.ADMIN_PETS_CORRECT))
-                .requestMatchers(HttpMethod.GET, "/api/v1/admin/ai/call-logs")
+                .requestMatchers(HttpMethod.GET, "/api/v1/admin/ai/call-logs", "/api/v1/admin/reports/model-usage")
                     .access((authentication, context) -> permissions.decide(
                         authentication.get(), BackendPermissionCatalog.AI_CALL_LOG_READ))
+                .requestMatchers(HttpMethod.GET, "/api/v1/admin/reports/ai", "/api/v1/admin/reports/pets",
+                    "/api/v1/admin/reports/content")
+                    .access(AuthorizationManagers.allOf(AuthorityAuthorizationManager.hasAuthority("AUD_WEB"),
+                        AuthorityAuthorizationManager.hasRole("ADMIN")))
                 .requestMatchers(HttpMethod.GET, "/api/v1/admin/doctors")
                     .access((authentication, context) -> permissions.decide(
                         authentication.get(), BackendPermissionCatalog.ADMIN_DOCTORS_VIEW))

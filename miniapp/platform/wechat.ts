@@ -7,18 +7,23 @@ export interface RequestResult<T> {
   data: T;
 }
 
+export type RequestMethod = "GET" | "POST" | "PUT" | "DELETE";
+export interface RequestOptions<T> {
+  url: string;
+  method: RequestMethod;
+  data?: unknown;
+  header?: Record<string, string>;
+  timeout?: number;
+  success(result: RequestResult<T>): void;
+  fail(error: unknown): void;
+}
+
 export interface WechatApi {
   login(options: {
     success(result: LoginResult): void;
     fail(error: unknown): void;
   }): void;
-  request<T>(options: {
-    url: string;
-    method: "GET" | "POST";
-    data?: unknown;
-    success(result: RequestResult<T>): void;
-    fail(error: unknown): void;
-  }): void;
+  request<T>(options: RequestOptions<T>): void;
 }
 
 export function createWechatGateway(api: WechatApi) {
@@ -36,7 +41,7 @@ export function createWechatGateway(api: WechatApi) {
         fail: reject,
       }));
     },
-    request<T>(url: string, method: "GET" | "POST", data?: unknown): Promise<RequestResult<T>> {
+    request<T>(url: string, method: RequestMethod, data?: unknown): Promise<RequestResult<T>> {
       return new Promise((resolve, reject) => api.request<T>({
         url,
         method,

@@ -1,5 +1,8 @@
 package com.pethospital.reporting;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.OffsetDateTime;
@@ -46,8 +49,8 @@ public final class ReportDtos {
     }
 
     public record Metric(
-        long numerator,
-        Long denominator,
+        @JsonSerialize(using = NumericLongSerializer.class) long numerator,
+        @JsonSerialize(as = Number.class) Long denominator,
         BigDecimal value
     ) {
         public Metric {

@@ -1,5 +1,7 @@
 package com.pethospital;
 
+import javax.sql.DataSource;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItems;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -83,14 +85,15 @@ class M0303IT {
     JwtKeyMaterial keyMaterial;
 
     @AfterAll
-    static void stopIsolatedMySql() {
-        MYSQL.close();
+    static void stopIsolatedMySql(@Autowired DataSource dataSource) throws Exception {
+        MYSQL.close(dataSource);
     }
 
     @BeforeEach
     void resetIdentityData() {
         jdbc.update("DELETE FROM audit_log");
         jdbc.update("DELETE FROM auth_session");
+        jdbc.update("DELETE FROM doctor_profile WHERE user_id=2001");
         jdbc.update("DELETE FROM sys_user_role WHERE user_id > 0");
         jdbc.update("DELETE FROM sys_user WHERE id > 0");
         seedUser(2000, "mini-auth", "ACTIVE", 0, "USER");
@@ -98,6 +101,9 @@ class M0303IT {
         seedUser(2002, "disabled-auth", "DISABLED", 0, "USER");
         seedUser(2003, "version-auth", "ACTIVE", 1, "USER");
         seedUser(2004, "expired-session", "ACTIVE", 0, "USER");
+        jdbc.update("""
+            INSERT INTO doctor_profile(id,user_id,doctor_name,status) VALUES (2101,2001,'会话验证医生','ACTIVE')
+            """);
         seedSession(3000, 2000, "MINI", SESSION_CREATED.plusSeconds(604800), null);
         seedSession(3001, 2001, "WEB", SESSION_CREATED.plusSeconds(604800), null);
         seedSession(3002, 2002, "MINI", SESSION_CREATED.plusSeconds(604800), null);
@@ -117,7 +123,7 @@ class M0303IT {
             .andExpect(jsonPath("$.data.authorities", hasItems("ROLE_USER", "AUD_MINI")));
         authenticatedGet("/api/v1/pets", mini)
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("0"));
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(0));
 
         String web = issue(2001, 3001, 0, "WEB", List.of("DOCTOR"));
         authenticatedGet("/api/v1/me/auth-probe", web)
@@ -125,8 +131,9 @@ class M0303IT {
             .andExpect(jsonPath("$.data.clientType").value("WEB"))
             .andExpect(jsonPath("$.data.authorities", hasItems("ROLE_DOCTOR", "AUD_WEB")));
         authenticatedGet("/api/v1/staff/dashboard", web)
-            .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.timezone").value("Asia/Shanghai"))
+            .andExpect(jsonPath("$.data.today").isEmpty());
     }
 
     @Test

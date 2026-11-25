@@ -1,5 +1,8 @@
 package com.pethospital.health;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -74,7 +77,7 @@ public final class HealthStandardDtos {
     ) {
     }
 
-    public record StandardPage(List<StandardView> items, int page, int pageSize, long total) {
+    public record StandardPage(List<StandardView> items, int page, int pageSize, @JsonSerialize(using = NumericLongSerializer.class) long total) {
         public StandardPage {
             items = List.copyOf(items);
         }

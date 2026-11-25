@@ -1,5 +1,8 @@
 package com.pethospital.identity;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -33,6 +36,22 @@ public final class AuthDtos {
     ) {
     }
 
+    public record RefreshRequest(@Pattern(regexp = "[A-Za-z0-9_-]{43}") String refreshToken) {
+    }
+
+    public record ChangePasswordRequest(
+        @Size(max = 72) String oldPassword,
+        @NotBlank @Size(min = 8, max = 72) String newPassword,
+        @Size(max = 256) String code
+    ) {
+    }
+
+    public record LogoutResult(boolean loggedOut) {
+    }
+
+    public record ChangePasswordResult(boolean passwordChanged) {
+    }
+
     public record UserView(
         String id,
         String username,
@@ -48,7 +67,7 @@ public final class AuthDtos {
     public record TokenBundle(
         String accessToken,
         String refreshToken,
-        long expiresIn,
+        @JsonSerialize(using = NumericLongSerializer.class) long expiresIn,
         String sessionId,
         UserView user
     ) {

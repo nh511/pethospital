@@ -1,6 +1,22 @@
 {
   "pages": [
-    "pages/index/index"
+    "pages/index/index",
+    "pages/account/account",
+    "pages/pets/list",
+    "pages/pets/detail",
+    "pages/health-logs/list",
+    "pages/health-logs/detail",
+    "pages/ai/list",
+    "pages/ai/chat",
+    "pages/appointments/create",
+    "pages/appointments/list",
+    "pages/appointments/detail",
+    "pages/appointments/changes",
+    "pages/health-archive/index",
+    "pages/health-archive/record",
+    "pages/health-content/index",
+    "pages/health-content/guide",
+    "pages/notices/list"
   ],
   "window": {
     "navigationBarTitleText": "宠物健康中心",

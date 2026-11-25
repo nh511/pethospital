@@ -53,6 +53,17 @@ public final class MySqlTestContainer implements AutoCloseable {
         return container.getPassword();
     }
 
+    /** 先关闭当前测试的连接池，再停止数据库，避免缓存的Spring上下文继续重连。 */
+    public void close(DataSource dataSource) throws Exception {
+        try {
+            if (dataSource instanceof AutoCloseable closeable) {
+                closeable.close();
+            }
+        } finally {
+            close();
+        }
+    }
+
     @Override
     public void close() {
         container.stop();

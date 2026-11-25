@@ -33,7 +33,7 @@ JWT Access Token 使用 `Authorization: Bearer <token>`，包含 subject/userId�
 
 ### 1.3 幂等、并发与错误
 
-除登录/注册/令牌刷新外，所有 POST 业务写请求携带 `Idempotency-Key`（16～64 位客户端随机值）。同一用户不能把 key 用于另一操作；服务端对 method+path+规范化 body 求 requestHash，以 audit_log 或对应业务唯一键保存结果引用，重复请求返回原创建资源/原状态事件的结果，相同 key 不同参数返回 409 IDEMPOTENCY_CONFLICT。审计日志不是无界缓存，重放策略及保留期需大于客户端重试窗口。
+除登录、注册、令牌刷新、退出和改密外，所有 POST 业务写请求携带 `Idempotency-Key`（16～64 位客户端随机值）。同一用户不能把 key 用于另一操作；服务端对 method+path+规范化 body 求 requestHash，以 audit_log 或对应业务唯一键保存结果引用，重复请求返回原创建资源/原状态事件的结果，相同 key 不同参数返回 409 IDEMPOTENCY_CONFLICT。审计日志不是无界缓存，重放策略及保留期需大于客户端重试窗口。
 
 PUT/PATCH 请求体携带 `version`；文件绑定等集合操作同样关联业务版本。前端收到冲突后刷新资源，不能自动覆盖。客户端不能 PATCH 任意状态字段；使用下文动作接口。取消等 POST 同时要求 key 与 version；幂等重放在版本校验前识别。
 
@@ -71,9 +71,11 @@ PUT/PATCH 请求体携带 `version`；文件绑定等集合操作同样关联业
 | GET | /policies/current | 公开 | 当前 PRIVACY/AI_SERVICE 文本、版本、noticeHash |
 | GET | /me/consents | 登录 | 各 purpose 最新状态和版本 |
 | POST | /me/consents | 登录 | purpose、policyVersion、noticeHash、action；追加授权事件 |
-| GET | /hospital | 公开 | 医院名称、地址、营业时间、电话；由部署配置提供，无需首版新增医院表 |
+| GET | /hospital | 公开 | 医院名称、地址、营业时间、电话；可选 latitude/longitude 成对配置 GCJ02 坐标（范围分别为 -90～90、-180～180），mapCoordinateSystem 固定 GCJ02，未配置时坐标为 null。由部署配置提供，无需新增医院表 |
 
 TokenBundle：`{accessToken,expiresIn,sessionId,user}`，MINI 另含 refreshToken，Web 不在 JSON 返回刷新令牌。成功登录追加 AUTH_LOGIN 审计事件，供历史登录口径活跃人数统计；失败仅记录必要安全事件。密码强度、账号登录限流在服务端统一处理，不把校验仅留在前端。
+
+Web 登录和刷新设置 `__Host-pet_refresh` 和 `__Host-pet_csrf`。刷新时携带两枚 Cookie，并将 CSRF Cookie 值作为 `X-CSRF-Token` 请求头发送。来源必须与部署配置 `IDENTITY_WEB_ORIGIN` 一致，未配置时使用请求同源。MINI 只用 JSON 提交刷新令牌。轮换保留会话家族有效期，旧令牌重用会撤销该家族。退出和改密使对应旧访问令牌失效，客户端须停止重试并按需重新登录。
 
 ## 3 用户宠物与健康日志 F02/F03/F04
 
@@ -197,9 +199,9 @@ MedicalRecordInput：`{chiefComplaint,examination,diagnosis,treatment,medication
 | POST | /ai/sessions/{sessionId}/messages | 主人且 AI 授权有效 | MessageInput；202 返回用户消息及状态；规则急症同步处理也返回同一结构 |
 | GET | /ai/sessions/{sessionId}/messages | 主人 | afterSeq、limit≤100，按 seq 升序；返回消息及各自状态 |
 | GET | /ai/messages/{messageId} | 主人 | 当前状态、errorCode、reply、references |
-| POST | /ai/messages/{messageId}/retry | 主人且 AI 授权有效 | version；仅 FAILED/FAILED_UNKNOWN 用户轮；显式启动新 generationNo |
+| POST | /ai/messages/{messageId}/retry | 主人且 AI 授权有效 | version；仅 FAILED/FAILED_UNKNOWN 用户轮；202 返回新 generationNo 及轮询提示 |
 | GET | /ai/messages/{messageId}/references | 主人 | 该 AI 回答的引用快照 |
-| GET | /staff/appointments/{appointmentId}/ai-session | 对应且授权医生 | 只读该单关联会话；不开放整个用户聊天列表 |
+| GET | /staff/appointments/{appointmentId}/ai-session | 对应且授权医生 | afterSeq、limit；只读该单关联会话和历史引用，读取留审计 |
 
 MessageInput：
 
@@ -253,7 +255,7 @@ content 长度 1～4000 字；首轮基础问卷可随消息提交，未知允�
 | 方法 | 路径 | 权限 | 请求/响应要点 |
 |---|---|---|---|
 | GET/POST | /staff/knowledge/documents | 医生只读/管理员编辑 | 列表 / title、speciesCode、categoryCode、tags |
-| GET/PATCH | /staff/knowledge/documents/{documentId} | 医生只读/管理员编辑 | 元数据、version；曾发布文档的物种/分类不可改，需新建文档重新审核 |
+| GET/PATCH | /staff/knowledge/documents/{documentId} | 医生只读/管理员编辑 | 元数据、version。建立索引任务后锁定物种和分类。发布后也锁定标签，重新分类需新建文档审核 |
 | GET/POST | /staff/knowledge/documents/{documentId}/versions | 医生只读/管理员编辑 | 版本列表 / content、sourceTitle、sourceUrl?、sourceFileId? |
 | GET/PATCH | /staff/knowledge/versions/{knowledgeVersionId} | 医生只读/管理员编辑 | 详情 / 仅 DRAFT 或 REJECTED 内容编辑+version |
 | POST | /staff/knowledge/versions/{knowledgeVersionId}/submit-review | 管理员 | version；有正文与可核查来源 |
@@ -338,7 +340,7 @@ FileView：`{id,originalName,mimeType,sizeBytes,purpose,status}`。默认 JPEG/P
 | GET/PATCH | /admin/pets/{petId} | 具纠错权限管理员 | 基础资料纠错+version+reason；不能改 owner/诊断 |
 | GET | /admin/pets/{petId}/health-logs | 具审计权限管理员 | 自述日志分页，只读 |
 | GET | /admin/ai/sessions | 具问诊审计权限管理员 | 专门授权查看，普通管理员无此默认权限 |
-| GET | /admin/ai/sessions/{sessionId} | 同上 | 消息和去标识调用摘要；读取也审计 |
+| GET | /admin/ai/sessions/{sessionId} | 同上 | afterSeq、limit；默认仅返回脱敏消息和调用摘要。includeContext 另需调用日志权限，读取留审计 |
 | GET | /admin/audit-logs | 具审计权限管理员 | actor/resource/action/time 过滤；只读分页 |
 | GET | /admin/ai/call-logs | 具模型运维权限管理员 | 仅模型、状态、用量、耗时、errorCode；上下文快照需额外审计权限 |
 
@@ -358,6 +360,12 @@ sys_user、sys_role、sys_menu 的 version 必须纳入数据库字段（见数�
 | GET | /staff/reports/workload | 医生 | 本人完成数和待处理量，不接受 doctorId 越权切换 |
 
 共同参数 `from,to,granularity=DAY|WEEK|MONTH`，最大区间 366 天；排行榜 limit≤20。响应含 timezone、from、to、generatedAt、cohortBasis、numerator、denominator 和 value；分母为零时 value=null，不能返回 NaN 或伪造 0%。医生个人接口不返回其他医生数据。
+
+AI 转化仅统计区间内创建且已满七天的会话。同一会话在创建后七天的半开区间内存在同主人、同宠物的显式关联预约时计一次。模型用量按 `finished_at` 归期并按供应方、模型和调用类型分组，包含已结束的失败与未知结果。P50/P95 以有观测耗时的调用按最近秩计算。Token 按字段汇总已知用量并返回观测调用数，整组无观测时总量为 null。模型用量要求 `ai:call-logs:read`。
+
+宠物分布以报表生成日的未归档宠物为准，按上海日期计算已满月数。年龄分为未满一岁、一至六岁、七岁及以上和未知。空白物种、未知生日及晚于生成日的生日分别归入对应的未知分组。症状按区间内用户消息关联的结构化代码计数，同一轮同代码只计一次。
+
+指南浏览使用已去重事件的首次记录时间筛选区间，趋势按上海浏览日归桶。历史浏览仍归属原指南。症状和指南排行的 `limit` 默认 20，允许 1 至 20，浏览总量和趋势覆盖完整查询区间。
 
 ## 11 调用顺序与实现分层
 

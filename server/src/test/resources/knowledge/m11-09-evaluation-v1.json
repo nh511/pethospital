@@ -1,0 +1,290 @@
+{
+  "documents": [
+    {
+      "key": "cat-water",
+      "species": "CAT",
+      "title": "水分补充",
+      "content": "猫的饮水护理可从容易够到的新鲜饮水开始。多猫家庭要留意某只猫是否被挡在水碗外，必要时在不同位置提供水源。有的猫偏好循环饮水器。湿粮也能为猫提供水分。",
+      "sourceTitle": "Cornell University College of Veterinary Medicine — Hydration",
+      "sourceUrl": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/hydration"
+    },
+    {
+      "key": "cat-litter",
+      "species": "CAT",
+      "title": "猫砂盆布置",
+      "content": "多猫家庭通常准备比猫的数量多一个的猫砂盆。幼猫和活动不便的老猫更容易进入低边猫砂盆。及时清理猫砂，让猫保持可使用的如厕区域。",
+      "sourceTitle": "Cornell University College of Veterinary Medicine — Choosing and Caring for Your New Cat",
+      "sourceUrl": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/choosing-and-caring-your-new-cat"
+    },
+    {
+      "key": "cat-scratch",
+      "species": "CAT",
+      "title": "猫抓挠用品",
+      "content": "观察猫平时抓挠的方向和材料，再挑选抓挠用品。爱抓墙面或家具侧面的猫可以试用竖直抓柱。爱抓地毯的猫可以试平放的纸板。使用抓板后可以给予奖励。",
+      "sourceTitle": "Cornell University College of Veterinary Medicine — Choosing and Caring for Your New Cat",
+      "sourceUrl": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/choosing-and-caring-your-new-cat"
+    },
+    {
+      "key": "cat-diet",
+      "species": "CAT",
+      "title": "新猫主粮过渡",
+      "content": "猫需要适合当前生命阶段的完整均衡主粮。新猫到家后先了解它原来吃的食物。准备换粮时，留一部分原粮，与新粮逐步过渡。",
+      "sourceTitle": "Cornell University College of Veterinary Medicine — Choosing and Caring for Your New Cat",
+      "sourceUrl": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/choosing-and-caring-your-new-cat"
+    },
+    {
+      "key": "dog-heat",
+      "species": "DOG",
+      "title": "炎热路面与犬爪",
+      "content": "热天遛狗前要留意沥青、人行道等表面的温度。炎热路面会烫伤犬的脚垫，可以改在清晨或傍晚凉爽时段遛狗，并选择较凉的地面。",
+      "sourceTitle": "American Kennel Club — Dog Paws and Hot Pavement",
+      "sourceUrl": "https://www.akc.org/expert-advice/health/dog-paws-hot-pavement/"
+    },
+    {
+      "key": "dog-waste",
+      "species": "DOG",
+      "title": "犬粪清理卫生",
+      "content": "犬粪便可能携带病菌。公共场所和自家院子里的犬粪都应及时拾起并妥善丢弃。即使用袋子隔着处理，结束后也要用流动水和肥皂洗手。",
+      "sourceTitle": "CDC — Dogs",
+      "sourceUrl": "https://www.cdc.gov/healthy-pets/about/dogs.html"
+    },
+    {
+      "key": "dog-public",
+      "species": "DOG",
+      "title": "公共场所的犬安全",
+      "content": "在公共场所使用牵引绳，有助于控制犬的活动并减少咬伤风险。幼童和狗相处时应由成人看护，即使是熟悉的家庭犬也一样。",
+      "sourceTitle": "CDC — Dogs",
+      "sourceUrl": "https://www.cdc.gov/healthy-pets/about/dogs.html"
+    },
+    {
+      "key": "common-kibble",
+      "species": "COMMON",
+      "title": "干粮存放与包装",
+      "content": "犬猫干粮应放在阴凉干燥处。用储粮桶时可将原包装整袋放入，以便需要时查看生产批次、产品名和食用期限。换新袋之前清洗并晾干储粮容器。",
+      "sourceTitle": "FDA — Proper Storage of Pet Food & Treats",
+      "sourceUrl": "https://www.fda.gov/animal-veterinary/animal-health-literacy/proper-storage-pet-food-treats"
+    },
+    {
+      "key": "common-wet",
+      "species": "COMMON",
+      "title": "湿粮开封后处理",
+      "content": "犬猫开封的罐装或袋装湿粮若有剩余，应及时冷藏或丢弃。用于冷藏的冰箱保持在约四摄氏度或更低。",
+      "sourceTitle": "FDA — Proper Storage of Pet Food & Treats",
+      "sourceUrl": "https://www.fda.gov/animal-veterinary/animal-health-literacy/proper-storage-pet-food-treats"
+    },
+    {
+      "key": "common-bowls",
+      "species": "COMMON",
+      "title": "食碗水碗清洁",
+      "content": "猫狗的食碗及量勺每次用后都应洗净并干燥，量勺专门用于宠物食物。水碗每天清洗。",
+      "sourceTitle": "FDA — Proper Storage of Pet Food & Treats",
+      "sourceUrl": "https://www.fda.gov/animal-veterinary/animal-health-literacy/proper-storage-pet-food-treats"
+    },
+    {
+      "key": "common-dental",
+      "species": "COMMON",
+      "title": "家庭口腔清洁",
+      "content": "经常刷牙有助于维持犬猫口腔清洁。条件允许时每天刷牙。练习接受刷牙要循序渐进，猫可能需要更多耐心。",
+      "sourceTitle": "American Veterinary Medical Association — Pet Dental Care",
+      "sourceUrl": "https://avma.org/PetDental"
+    },
+    {
+      "key": "common-chip",
+      "species": "COMMON",
+      "title": "宠物芯片登记",
+      "content": "扫描宠物芯片可以读到识别编号。把芯片号登记到相应数据库，搬家或更换联络方式后更新登记，找回走失宠物时才便于联系主人。普通宠物芯片没有实时定位功能。",
+      "sourceTitle": "American Veterinary Medical Association — Microchipping FAQs",
+      "sourceUrl": "https://avma.org/microchipping-animals-faq"
+    }
+  ],
+  "queries": [
+    {
+      "id": "Q01",
+      "species": "CAT",
+      "query": "家里猫不爱碰水碗，有什么办法让它多补一点水？",
+      "relevantChunks": [
+        "cat-water#0"
+      ]
+    },
+    {
+      "id": "Q02",
+      "species": "CAT",
+      "query": "给猫换成湿粮也能补水吗？",
+      "relevantChunks": [
+        "cat-water#0"
+      ]
+    },
+    {
+      "id": "Q03",
+      "species": "CAT",
+      "query": "养了三只猫，要摆多少个厕所？",
+      "relevantChunks": [
+        "cat-litter#0"
+      ]
+    },
+    {
+      "id": "Q04",
+      "species": "CAT",
+      "query": "老猫抬腿费劲，应该给它买哪种猫砂盆？",
+      "relevantChunks": [
+        "cat-litter#0"
+      ]
+    },
+    {
+      "id": "Q05",
+      "species": "CAT",
+      "query": "猫总挠沙发侧面，什么样的猫抓板更合适？",
+      "relevantChunks": [
+        "cat-scratch#0"
+      ]
+    },
+    {
+      "id": "Q06",
+      "species": "CAT",
+      "query": "猫喜欢抓地毯，平放的磨爪板有用吗？",
+      "relevantChunks": [
+        "cat-scratch#0"
+      ]
+    },
+    {
+      "id": "Q07",
+      "species": "CAT",
+      "query": "刚接回来的小猫要怎么从原粮换成新粮？",
+      "relevantChunks": [
+        "cat-diet#0"
+      ]
+    },
+    {
+      "id": "Q08",
+      "species": "CAT",
+      "query": "幼猫平时应该选哪种阶段的主粮？",
+      "relevantChunks": [
+        "cat-diet#0"
+      ]
+    },
+    {
+      "id": "Q09",
+      "species": "DOG",
+      "query": "夏天遛狗怎么避免脚垫被马路烫伤？",
+      "relevantChunks": [
+        "dog-heat#0"
+      ]
+    },
+    {
+      "id": "Q10",
+      "species": "DOG",
+      "query": "天气很热，带狗散步选什么时间比较合适？",
+      "relevantChunks": [
+        "dog-heat#0"
+      ]
+    },
+    {
+      "id": "Q11",
+      "species": "DOG",
+      "query": "自家院子里狗拉了便便，也需要捡起来吗？",
+      "relevantChunks": [
+        "dog-waste#0"
+      ]
+    },
+    {
+      "id": "Q12",
+      "species": "DOG",
+      "query": "用袋子捡狗粪之后还需要洗手吗？",
+      "relevantChunks": [
+        "dog-waste#0"
+      ]
+    },
+    {
+      "id": "Q13",
+      "species": "DOG",
+      "query": "带狗到公共地方，怎样用牵引绳减少咬伤风险？",
+      "relevantChunks": [
+        "dog-public#0"
+      ]
+    },
+    {
+      "id": "Q14",
+      "species": "DOG",
+      "query": "小朋友跟家里认识的狗玩，还要大人在旁边吗？",
+      "relevantChunks": [
+        "dog-public#0"
+      ]
+    },
+    {
+      "id": "Q15",
+      "species": "DOG",
+      "query": "狗粮倒进储粮桶以后，怎么保留包装上的批次信息？",
+      "relevantChunks": [
+        "common-kibble#0"
+      ]
+    },
+    {
+      "id": "Q16",
+      "species": "CAT",
+      "query": "换一袋干猫粮之前，储粮桶要洗吗？",
+      "relevantChunks": [
+        "common-kibble#0"
+      ]
+    },
+    {
+      "id": "Q17",
+      "species": "CAT",
+      "query": "猫罐头开了没吃完，剩下的湿粮应该怎么放？",
+      "relevantChunks": [
+        "common-wet#0"
+      ]
+    },
+    {
+      "id": "Q18",
+      "species": "DOG",
+      "query": "喂完狗后，需要每次都洗食盆吗？",
+      "relevantChunks": [
+        "common-bowls#0"
+      ]
+    },
+    {
+      "id": "Q19",
+      "species": "CAT",
+      "query": "猫喝水的碗多久清理一次？",
+      "relevantChunks": [
+        "common-bowls#0"
+      ]
+    },
+    {
+      "id": "Q20",
+      "species": "DOG",
+      "query": "在家给狗做口腔护理，多久刷一次牙？",
+      "relevantChunks": [
+        "common-dental#0"
+      ]
+    },
+    {
+      "id": "Q21",
+      "species": "CAT",
+      "query": "宠物芯片能不能实时定位走丢的猫？",
+      "relevantChunks": [
+        "common-chip#0"
+      ]
+    },
+    {
+      "id": "Q22",
+      "species": "DOG",
+      "query": "搬家后要不要更新狗的芯片登记资料？",
+      "relevantChunks": [
+        "common-chip#0"
+      ]
+    },
+    {
+      "id": "Q23",
+      "species": "CAT",
+      "query": "相机镜头应该如何清除灰尘？",
+      "relevantChunks": []
+    },
+    {
+      "id": "Q24",
+      "species": "DOG",
+      "query": "怎么在电脑里把表格转换成 PDF？",
+      "relevantChunks": []
+    }
+  ]
+}

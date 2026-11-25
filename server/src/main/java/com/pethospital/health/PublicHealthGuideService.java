@@ -10,9 +10,6 @@ import com.pethospital.shared.BusinessException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
-import java.time.Clock;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import javax.sql.DataSource;
@@ -24,23 +21,21 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PublicHealthGuideService {
-    private static final ZoneId SHANGHAI = ZoneId.of("Asia/Shanghai");
-
     private final ObjectProvider<DataSource> dataSourceProvider;
     private final CurrentIdentityProvider identities;
     private final GuideHtmlSanitizer html;
-    private final Clock clock;
+    private final GuideViewDate viewDate;
 
     public PublicHealthGuideService(
         ObjectProvider<DataSource> dataSourceProvider,
         CurrentIdentityProvider identities,
         GuideHtmlSanitizer html,
-        Clock clock
+        GuideViewDate viewDate
     ) {
         this.dataSourceProvider = dataSourceProvider;
         this.identities = identities;
         this.html = html;
-        this.clock = clock;
+        this.viewDate = viewDate;
     }
 
     @Transactional(readOnly = true)
@@ -85,11 +80,10 @@ public class PublicHealthGuideService {
                 "健康指南不存在或未发布"
             );
         }
-        LocalDate viewDate = LocalDate.now(clock.withZone(SHANGHAI));
         jdbc.update("""
             INSERT IGNORE INTO guide_view_event(id,guide_id,user_id,view_date)
             VALUES (?,?,?,?)
-            """, IdWorker.getId(), guideId, actor.userId(), viewDate);
+            """, IdWorker.getId(), guideId, actor.userId(), viewDate.today());
         return new PublicGuideDetail(
             detail.guideId(), detail.title(), detail.speciesCode(), detail.categoryCode(),
             html.sanitize(detail.body()), detail.coverFileId(), detail.sourceNote(), detail.publishedAt()

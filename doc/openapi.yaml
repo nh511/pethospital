@@ -147,16 +147,16 @@
         ],
         "x-owner-task": "M12-08",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "AiConsultationAuditPageResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/AiConsultationAuditPageResponse"
                 }
               }
             }
@@ -188,7 +188,15 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PageSize"
+          }
+        ]
       }
     },
     "/admin/ai/sessions/{sessionId}": {
@@ -197,8 +205,8 @@
         "tags": [
           "M12"
         ],
-        "summary": "消息和去标识调用摘要；读取也审计",
-        "description": "权限：同上。消息和去标识调用摘要；读取也审计",
+        "summary": "afterSeq、limit；默认仅返回脱敏消息和调用摘要。includeContext 另需调用日志权限，读取留审计",
+        "description": "权限：同上。afterSeq、limit；默认仅返回脱敏消息和调用摘要。includeContext 另需调用日志权限，读取留审计",
         "security": [
           {
             "BearerAuth": []
@@ -206,16 +214,16 @@
         ],
         "x-owner-task": "M12-08",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "AiConsultationAuditDetailResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/AiConsultationAuditDetailResponse"
                 }
               }
             }
@@ -257,6 +265,28 @@
               "$ref": "#/components/schemas/Id"
             },
             "example": "10001"
+          },
+          {
+            "name": "afterSeq",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IncludeContext"
           }
         ]
       }
@@ -1241,16 +1271,16 @@
         ],
         "x-owner-task": "M13-03",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "ReportAiUsageResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/ReportAiUsageResponse"
                 }
               }
             }
@@ -1282,7 +1312,38 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DAY",
+                "WEEK",
+                "MONTH"
+              ],
+              "default": "DAY"
+            }
+          }
+        ]
       }
     },
     "/admin/reports/appointments": {
@@ -1300,16 +1361,16 @@
         ],
         "x-owner-task": "M13-02",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "ReportAppointmentsResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/ReportAppointmentsResponse"
                 }
               }
             }
@@ -1341,7 +1402,38 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DAY",
+                "WEEK",
+                "MONTH"
+              ],
+              "default": "DAY"
+            }
+          }
+        ]
       }
     },
     "/admin/reports/content": {
@@ -1359,16 +1451,16 @@
         ],
         "x-owner-task": "M13-04",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "ReportContentDistributionResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/ReportContentDistributionResponse"
                 }
               }
             }
@@ -1400,7 +1492,48 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DAY",
+                "WEEK",
+                "MONTH"
+              ],
+              "default": "DAY"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 20
+            }
+          }
+        ]
       }
     },
     "/admin/reports/doctors": {
@@ -1418,16 +1551,16 @@
         ],
         "x-owner-task": "M13-02",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "ReportDoctorsResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/ReportDoctorsResponse"
                 }
               }
             }
@@ -1459,7 +1592,38 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DAY",
+                "WEEK",
+                "MONTH"
+              ],
+              "default": "DAY"
+            }
+          }
+        ]
       }
     },
     "/admin/reports/model-usage": {
@@ -1477,16 +1641,16 @@
         ],
         "x-owner-task": "M13-03",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "ReportModelUsageResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/ReportModelUsageResponse"
                 }
               }
             }
@@ -1518,7 +1682,38 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DAY",
+                "WEEK",
+                "MONTH"
+              ],
+              "default": "DAY"
+            }
+          }
+        ]
       }
     },
     "/admin/reports/overview": {
@@ -1536,16 +1731,16 @@
         ],
         "x-owner-task": "M13-02",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "ReportOverviewResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/ReportOverviewResponse"
                 }
               }
             }
@@ -1577,7 +1772,38 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DAY",
+                "WEEK",
+                "MONTH"
+              ],
+              "default": "DAY"
+            }
+          }
+        ]
       }
     },
     "/admin/reports/pets": {
@@ -1595,16 +1821,16 @@
         ],
         "x-owner-task": "M13-04",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "ReportPetDistributionResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/ReportPetDistributionResponse"
                 }
               }
             }
@@ -1636,7 +1862,48 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DAY",
+                "WEEK",
+                "MONTH"
+              ],
+              "default": "DAY"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 20
+            }
+          }
+        ]
       }
     },
     "/admin/roles": {
@@ -2695,16 +2962,16 @@
         ],
         "x-owner-task": "M12-02",
         "x-audience": "MINI",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "AiMessageDetailResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/AiMessageDetailResponse"
                 }
               }
             }
@@ -2765,16 +3032,16 @@
         ],
         "x-owner-task": "M12-06",
         "x-audience": "MINI",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "AiMessageReferencesResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/AiMessageReferencesResponse"
                 }
               }
             }
@@ -2826,8 +3093,8 @@
         "tags": [
           "M12"
         ],
-        "summary": "version；仅 FAILED/FAILED_UNKNOWN 用户轮；显式启动新 generationNo",
-        "description": "权限：主人且 AI 授权有效。version；仅 FAILED/FAILED_UNKNOWN 用户轮；显式启动新 generationNo",
+        "summary": "version；仅 FAILED/FAILED_UNKNOWN 用户轮；202 返回新 generationNo 及轮询提示",
+        "description": "权限：主人且 AI 授权有效。version；仅 FAILED/FAILED_UNKNOWN 用户轮；202 返回新 generationNo 及轮询提示",
         "security": [
           {
             "BearerAuth": []
@@ -2835,16 +3102,16 @@
         ],
         "x-owner-task": "M12-07",
         "x-audience": "MINI",
-        "x-implementation-status": "PLANNED",
-        "x-request-schema": "ReasonVersionCommand",
-        "x-response-schema": "SuccessResponse",
+        "x-implementation-status": "IMPLEMENTED",
+        "x-request-schema": "AiMessageRetryInput",
+        "x-response-schema": "MessageAcceptedResponse",
         "responses": {
-          "200": {
-            "description": "成功",
+          "202": {
+            "description": "已接受异步处理",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/MessageAcceptedResponse"
                 }
               }
             }
@@ -2896,7 +3163,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonVersionCommand"
+                "$ref": "#/components/schemas/AiMessageRetryInput"
               }
             }
           }
@@ -2918,16 +3185,16 @@
         ],
         "x-owner-task": "M12-01",
         "x-audience": "MINI",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "PageResponse",
+        "x-response-schema": "AiSessionPageResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageResponse"
+                  "$ref": "#/components/schemas/AiSessionPageResponse"
                 }
               }
             }
@@ -2966,6 +3233,13 @@
           },
           {
             "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "petId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
           }
         ]
       },
@@ -2983,16 +3257,16 @@
         ],
         "x-owner-task": "M12-01",
         "x-audience": "MINI",
-        "x-implementation-status": "PLANNED",
-        "x-request-schema": "GenericCommand",
-        "x-response-schema": "SuccessResponse",
+        "x-implementation-status": "IMPLEMENTED",
+        "x-request-schema": "AiSessionCreateInput",
+        "x-response-schema": "AiSessionResponse",
         "responses": {
           "201": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/AiSessionResponse"
                 }
               }
             }
@@ -3035,7 +3309,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GenericCommand"
+                "$ref": "#/components/schemas/AiSessionCreateInput"
               }
             }
           }
@@ -3057,16 +3331,16 @@
         ],
         "x-owner-task": "M12-01",
         "x-audience": "MINI",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "AiSessionResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/AiSessionResponse"
                 }
               }
             }
@@ -3127,16 +3401,16 @@
         ],
         "x-owner-task": "M12-01",
         "x-audience": "MINI",
-        "x-implementation-status": "PLANNED",
-        "x-request-schema": "ReasonVersionCommand",
-        "x-response-schema": "SuccessResponse",
+        "x-implementation-status": "IMPLEMENTED",
+        "x-request-schema": "AiSessionCloseInput",
+        "x-response-schema": "AiSessionResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/AiSessionResponse"
                 }
               }
             }
@@ -3188,7 +3462,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonVersionCommand"
+                "$ref": "#/components/schemas/AiSessionCloseInput"
               }
             }
           }
@@ -3210,16 +3484,16 @@
         ],
         "x-owner-task": "M12-02",
         "x-audience": "MINI",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "AiMessagePageResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/AiMessagePageResponse"
                 }
               }
             }
@@ -3261,6 +3535,25 @@
               "$ref": "#/components/schemas/Id"
             },
             "example": "10001"
+          },
+          {
+            "name": "afterSeq",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
           }
         ]
       },
@@ -3278,7 +3571,7 @@
         ],
         "x-owner-task": "M12-02",
         "x-audience": "MINI",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": "MessageInput",
         "x-response-schema": "MessageAcceptedResponse",
         "responses": {
@@ -3809,17 +4102,17 @@
           }
         ],
         "x-owner-task": "M03-04",
-        "x-audience": "MINI",
-        "x-implementation-status": "PLANNED",
-        "x-request-schema": "GenericCommand",
-        "x-response-schema": "SuccessResponse",
+        "x-audience": "AUTHENTICATED",
+        "x-implementation-status": "IMPLEMENTED",
+        "x-request-schema": null,
+        "x-response-schema": "AuthLogoutResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/AuthLogoutResponse"
                 }
               }
             }
@@ -3854,19 +4147,16 @@
         },
         "parameters": [
           {
-            "$ref": "#/components/parameters/IdempotencyKey"
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 43,
+              "maxLength": 43
+            },
+            "description": "使用 Web 刷新 Cookie 时必需，值来自同源 CSRF Cookie。"
           }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GenericCommand"
-              }
-            }
-          }
-        }
+        ]
       }
     },
     "/auth/refresh": {
@@ -3880,16 +4170,16 @@
         "security": [],
         "x-owner-task": "M03-04",
         "x-audience": "PUBLIC",
-        "x-implementation-status": "PLANNED",
-        "x-request-schema": "GenericCommand",
-        "x-response-schema": "SuccessResponse",
+        "x-implementation-status": "IMPLEMENTED",
+        "x-request-schema": "AuthRefreshInput",
+        "x-response-schema": "TokenBundleResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/TokenBundleResponse"
                 }
               }
             }
@@ -3922,12 +4212,24 @@
             "$ref": "#/components/responses/Error"
           }
         },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 43,
+              "maxLength": 43
+            },
+            "description": "使用 Web 刷新 Cookie 时必需，值来自同源 CSRF Cookie。"
+          }
+        ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GenericCommand"
+                "$ref": "#/components/schemas/AuthRefreshInput"
               }
             }
           }
@@ -5184,8 +5486,8 @@
         "tags": [
           "M01"
         ],
-        "summary": "医院名称、地址、营业时间、电话；由部署配置提供，无需首版新增医院表",
-        "description": "权限：公开。医院名称、地址、营业时间、电话；由部署配置提供，无需首版新增医院表",
+        "summary": "医院名称、地址、营业时间、电话；可选 latitude/longitude 成对配置 GCJ02 坐标（范围分别为 -90～90、-180～180），mapCoordinateSystem 固定 GCJ02，未配置时坐标为 null。由部署",
+        "description": "权限：公开。医院名称、地址、营业时间、电话；可选 latitude/longitude 成对配置 GCJ02 坐标（范围分别为 -90～90、-180～180），mapCoordinateSystem 固定 GCJ02，未配置时坐标为 null。由部署配置提供，无需新增医院表",
         "security": [],
         "x-owner-task": "M01-06",
         "x-audience": "PUBLIC",
@@ -5356,6 +5658,13 @@
               }
             }
           }
+        },
+        "x-mini-transport": {
+          "method": "POST",
+          "header": {
+            "X-HTTP-Method-Override": "PATCH"
+          },
+          "description": "微信原生请求不支持 PATCH 时使用。转换在认证授权前执行，只允许此三类路径，仍执行原 PATCH 的权限、版本与字段校验。"
         }
       }
     },
@@ -5374,16 +5683,16 @@
         ],
         "x-owner-task": "M03-04",
         "x-audience": "AUTHENTICATED",
-        "x-implementation-status": "PLANNED",
-        "x-request-schema": "GenericCommand",
-        "x-response-schema": "SuccessResponse",
+        "x-implementation-status": "IMPLEMENTED",
+        "x-request-schema": "AuthChangePasswordInput",
+        "x-response-schema": "AuthChangePasswordResponse",
         "responses": {
-          "201": {
+          "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/AuthChangePasswordResponse"
                 }
               }
             }
@@ -5416,17 +5725,12 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GenericCommand"
+                "$ref": "#/components/schemas/AuthChangePasswordInput"
               }
             }
           }
@@ -6199,6 +6503,13 @@
               }
             }
           }
+        },
+        "x-mini-transport": {
+          "method": "POST",
+          "header": {
+            "X-HTTP-Method-Override": "PATCH"
+          },
+          "description": "微信原生请求不支持 PATCH 时使用。转换在认证授权前执行，只允许此三类路径，仍执行原 PATCH 的权限、版本与字段校验。"
         }
       }
     },
@@ -6617,6 +6928,13 @@
               }
             }
           }
+        },
+        "x-mini-transport": {
+          "method": "POST",
+          "header": {
+            "X-HTTP-Method-Override": "PATCH"
+          },
+          "description": "微信原生请求不支持 PATCH 时使用。转换在认证授权前执行，只允许此三类路径，仍执行原 PATCH 的权限、版本与字段校验。"
         }
       }
     },
@@ -6982,8 +7300,8 @@
         "tags": [
           "M12"
         ],
-        "summary": "只读该单关联会话；不开放整个用户聊天列表",
-        "description": "权限：对应且授权医生。只读该单关联会话；不开放整个用户聊天列表",
+        "summary": "afterSeq、limit；只读该单关联会话和历史引用，读取留审计",
+        "description": "权限：对应且授权医生。afterSeq、limit；只读该单关联会话和历史引用，读取留审计",
         "security": [
           {
             "BearerAuth": []
@@ -6991,16 +7309,16 @@
         ],
         "x-owner-task": "M12-08",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "PageResponse",
+        "x-response-schema": "AiConsultationTranscriptResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageResponse"
+                  "$ref": "#/components/schemas/AiConsultationTranscriptResponse"
                 }
               }
             }
@@ -7048,6 +7366,25 @@
           },
           {
             "$ref": "#/components/parameters/PageSize"
+          },
+          {
+            "name": "afterSeq",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
           }
         ]
       }
@@ -9153,8 +9490,8 @@
         "tags": [
           "M11"
         ],
-        "summary": "元数据、version；曾发布文档的物种/分类不可改，需新建文档重新审核",
-        "description": "权限：医生只读/管理员编辑。元数据、version；曾发布文档的物种/分类不可改，需新建文档重新审核",
+        "summary": "元数据、version。建立索引任务后锁定物种和分类。发布后也锁定标签，重新分类需新建文档审核",
+        "description": "权限：医生只读/管理员编辑。元数据、version。建立索引任务后锁定物种和分类。发布后也锁定标签，重新分类需新建文档审核",
         "security": [
           {
             "BearerAuth": []
@@ -9221,8 +9558,8 @@
         "tags": [
           "M11"
         ],
-        "summary": "元数据、version；曾发布文档的物种/分类不可改，需新建文档重新审核",
-        "description": "权限：医生只读/管理员编辑。元数据、version；曾发布文档的物种/分类不可改，需新建文档重新审核",
+        "summary": "元数据、version。建立索引任务后锁定物种和分类。发布后也锁定标签，重新分类需新建文档审核",
+        "description": "权限：医生只读/管理员编辑。元数据、version。建立索引任务后锁定物种和分类。发布后也锁定标签，重新分类需新建文档审核",
         "security": [
           {
             "BearerAuth": []
@@ -9310,16 +9647,16 @@
         ],
         "x-owner-task": "M11-07",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
-        "x-request-schema": "ReasonVersionCommand",
-        "x-response-schema": "SuccessResponse",
+        "x-implementation-status": "IMPLEMENTED",
+        "x-request-schema": "KnowledgeOfflineInput",
+        "x-response-schema": "KnowledgePublicationResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/KnowledgePublicationResponse"
                 }
               }
             }
@@ -9371,7 +9708,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonVersionCommand"
+                "$ref": "#/components/schemas/KnowledgeOfflineInput"
               }
             }
           }
@@ -9393,16 +9730,16 @@
         ],
         "x-owner-task": "M11-07",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
-        "x-request-schema": "ReasonVersionCommand",
-        "x-response-schema": "SuccessResponse",
+        "x-implementation-status": "IMPLEMENTED",
+        "x-request-schema": "KnowledgePublishInput",
+        "x-response-schema": "KnowledgePublicationResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/KnowledgePublicationResponse"
                 }
               }
             }
@@ -9454,7 +9791,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonVersionCommand"
+                "$ref": "#/components/schemas/KnowledgePublishInput"
               }
             }
           }
@@ -9633,16 +9970,16 @@
         ],
         "x-owner-task": "M11-06",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "KnowledgeIndexJobResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/KnowledgeIndexJobResponse"
                 }
               }
             }
@@ -9703,16 +10040,16 @@
         ],
         "x-owner-task": "M11-08",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
-        "x-request-schema": "GenericCommand",
-        "x-response-schema": "SuccessResponse",
+        "x-implementation-status": "IMPLEMENTED",
+        "x-request-schema": "KnowledgeSearchInput",
+        "x-response-schema": "KnowledgeSearchResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/KnowledgeSearchResponse"
                 }
               }
             }
@@ -9755,7 +10092,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GenericCommand"
+                "$ref": "#/components/schemas/KnowledgeSearchInput"
               }
             }
           }
@@ -9925,16 +10262,16 @@
         ],
         "x-owner-task": "M11-06",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
-        "x-request-schema": "ReasonVersionCommand",
-        "x-response-schema": "SuccessResponse",
+        "x-implementation-status": "IMPLEMENTED",
+        "x-request-schema": "KnowledgeIndexInput",
+        "x-response-schema": "KnowledgeIndexReceiptResponse",
         "responses": {
           "202": {
             "description": "已接受异步处理",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/KnowledgeIndexReceiptResponse"
                 }
               }
             }
@@ -9986,7 +10323,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonVersionCommand"
+                "$ref": "#/components/schemas/KnowledgeIndexInput"
               }
             }
           }
@@ -10552,16 +10889,16 @@
         ],
         "x-owner-task": "M13-02",
         "x-audience": "WEB",
-        "x-implementation-status": "PLANNED",
+        "x-implementation-status": "IMPLEMENTED",
         "x-request-schema": null,
-        "x-response-schema": "SuccessResponse",
+        "x-response-schema": "ReportWorkloadResponse",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
+                  "$ref": "#/components/schemas/ReportWorkloadResponse"
                 }
               }
             }
@@ -10593,7 +10930,38 @@
           "default": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DateTime"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DAY",
+                "WEEK",
+                "MONTH"
+              ],
+              "default": "DAY"
+            }
+          }
+        ]
       }
     },
     "/staff/slots": {
@@ -12248,6 +12616,123 @@
           "privacyPolicyVersion": "2026-10"
         }
       },
+      "AuthRefreshInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "refreshToken"
+        ],
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43,
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          }
+        }
+      },
+      "AuthChangePasswordInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "newPassword"
+        ],
+        "properties": {
+          "oldPassword": {
+            "type": "string",
+            "maxLength": 72,
+            "format": "password"
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 72,
+            "format": "password"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 256
+          }
+        }
+      },
+      "AuthLogoutResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "loggedOut"
+        ],
+        "properties": {
+          "loggedOut": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AuthChangePasswordResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "passwordChanged"
+        ],
+        "properties": {
+          "passwordChanged": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AuthLogoutResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AuthLogoutResult"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthChangePasswordResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AuthChangePasswordResult"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
       "VersionCommand": {
         "type": "object",
         "additionalProperties": true,
@@ -12366,6 +12851,26 @@
           "businessHours": {
             "type": "string",
             "example": "09:00-18:00"
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "minimum": -90,
+            "maximum": 90,
+            "description": "可选GCJ02纬度，须与经度同时配置；未配置返回null。"
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "minimum": -180,
+            "maximum": 180,
+            "description": "可选GCJ02经度，须与纬度同时配置；未配置返回null。"
+          },
+          "mapCoordinateSystem": {
+            "type": "string",
+            "enum": [
+              "GCJ02"
+            ]
           }
         }
       },
@@ -19718,6 +20223,2289 @@
           }
         }
       },
+      "KnowledgeIndexInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "embeddingProfile"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "embeddingProfile": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "KnowledgeIndexReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "jobId"
+        ],
+        "properties": {
+          "jobId": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      },
+      "KnowledgeIndexJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "jobId",
+          "knowledgeVersionId",
+          "embeddingProfile",
+          "status",
+          "expectedChunks",
+          "indexedChunks",
+          "attemptNo",
+          "errorCode",
+          "startedAt",
+          "finishedAt"
+        ],
+        "properties": {
+          "jobId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "knowledgeVersionId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "embeddingProfile": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "READY",
+              "FAILED"
+            ]
+          },
+          "expectedChunks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "indexedChunks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "attemptNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "errorCode": {
+            "type": "string",
+            "maxLength": 64,
+            "nullable": true
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "KnowledgeIndexReceiptResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/KnowledgeIndexReceipt"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "KnowledgeIndexJobResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/KnowledgeIndexJob"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "KnowledgePublishInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "knowledgeVersionId"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "knowledgeVersionId": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      },
+      "KnowledgeOfflineInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "reason"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "KnowledgePublication": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "documentId",
+          "status",
+          "activeVersionId",
+          "version"
+        ],
+        "properties": {
+          "documentId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PUBLISHED",
+              "OFFLINE"
+            ]
+          },
+          "activeVersionId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "KnowledgePublicationResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/KnowledgePublication"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "KnowledgeSearchInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "query",
+          "speciesCode"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 480
+          },
+          "speciesCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_]{2,32}$"
+          },
+          "topK": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5,
+            "nullable": true
+          }
+        }
+      },
+      "KnowledgeSearchCandidate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "chunkId",
+          "documentId",
+          "knowledgeVersionId",
+          "title",
+          "speciesCode",
+          "categoryCode",
+          "sourceTitle",
+          "sourceUrl",
+          "sourceFileId",
+          "content",
+          "score"
+        ],
+        "properties": {
+          "chunkId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "documentId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "knowledgeVersionId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "title": {
+            "type": "string"
+          },
+          "speciesCode": {
+            "type": "string"
+          },
+          "categoryCode": {
+            "type": "string"
+          },
+          "sourceTitle": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "sourceFileId": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$",
+            "nullable": true
+          },
+          "content": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "余弦检索相关性"
+          }
+        }
+      },
+      "KnowledgeSearchResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "message",
+          "candidates"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "FOUND",
+              "INSUFFICIENT"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "candidates": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeSearchCandidate"
+            }
+          }
+        }
+      },
+      "KnowledgeSearchResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/KnowledgeSearchResult"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "AiSessionCreateInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "petId"
+        ],
+        "properties": {
+          "petId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 128,
+            "nullable": true
+          }
+        }
+      },
+      "AiSessionCloseInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "AiSessionPetSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "petVersion",
+          "capturedAt",
+          "speciesCode",
+          "breed",
+          "sex",
+          "birthDate",
+          "neutered"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "PET_PROFILE",
+              "LEGACY_SNAPSHOT"
+            ]
+          },
+          "petVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true
+          },
+          "capturedAt": {
+            "$ref": "#/components/schemas/DateTime"
+          },
+          "speciesCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "breed": {
+            "type": "string",
+            "nullable": true
+          },
+          "sex": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "neutered": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AiSessionView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sessionId",
+          "petId",
+          "title",
+          "status",
+          "petSnapshot",
+          "lastMessageAt",
+          "summaryUpdatedAt",
+          "riskLevel",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "sessionId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "petId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "CLOSED"
+            ]
+          },
+          "petSnapshot": {
+            "$ref": "#/components/schemas/AiSessionPetSnapshot"
+          },
+          "lastMessageAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "summaryUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "riskLevel": {
+            "type": "string",
+            "enum": [
+              "EMERGENCY",
+              "URGENT",
+              "ROUTINE",
+              "UNKNOWN"
+            ],
+            "nullable": true
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/DateTime"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/DateTime"
+          }
+        }
+      },
+      "AiSessionPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiSessionView"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "AiSessionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AiSessionView"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "AiSessionPageResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AiSessionPage"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "AiMessageGeneratedAnswer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "riskReasons",
+          "possibleCauses",
+          "followupQuestions",
+          "careAdvice",
+          "avoidActions",
+          "appointmentRecommended"
+        ],
+        "properties": {
+          "riskReasons": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          },
+          "possibleCauses": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          },
+          "followupQuestions": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          },
+          "careAdvice": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          },
+          "avoidActions": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          },
+          "appointmentRecommended": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AiMessageHospitalContact": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "address",
+          "phone",
+          "businessHours"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "businessHours": {
+            "type": "string"
+          }
+        }
+      },
+      "AiMessageRuleAnswer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fixedAdvice",
+          "hospitalContact",
+          "appointmentRecommended"
+        ],
+        "properties": {
+          "fixedAdvice": {
+            "type": "string"
+          },
+          "hospitalContact": {
+            "$ref": "#/components/schemas/AiMessageHospitalContact"
+          },
+          "appointmentRecommended": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AiMessageAnswer": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AiMessageGeneratedAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/AiMessageRuleAnswer"
+          }
+        ]
+      },
+      "AiMessageView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sessionId",
+          "seqNo",
+          "role",
+          "source",
+          "content",
+          "processingStatus",
+          "generationNo",
+          "version",
+          "replyToId",
+          "riskLevel",
+          "disclaimer",
+          "errorCode",
+          "createdAt",
+          "updatedAt",
+          "answer"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "sessionId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "seqNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ASSISTANT"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "MODEL",
+              "RULE",
+              "FALLBACK"
+            ]
+          },
+          "content": {
+            "type": "string"
+          },
+          "processingStatus": {
+            "$ref": "#/components/schemas/AiMessageProcessingStatus"
+          },
+          "generationNo": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "replyToId": {
+            "type": "string",
+            "pattern": "^-?[0-9]+$",
+            "nullable": true
+          },
+          "riskLevel": {
+            "type": "string",
+            "enum": [
+              "EMERGENCY",
+              "URGENT",
+              "ROUTINE",
+              "UNKNOWN"
+            ],
+            "nullable": true
+          },
+          "disclaimer": {
+            "type": "string",
+            "nullable": true
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/DateTime"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/DateTime"
+          },
+          "answer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiMessageAnswer"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "AiMessageProcessingStatus": {
+        "type": "string",
+        "enum": [
+          "QUEUED",
+          "PROCESSING",
+          "COMPLETED",
+          "FAILED",
+          "FAILED_UNKNOWN"
+        ]
+      },
+      "AiMessagePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "nextAfterSeq",
+          "hasMore"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/AiMessageView"
+            }
+          },
+          "nextAfterSeq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AiMessageReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "documentId",
+          "knowledgeVersionId",
+          "chunkId",
+          "rank",
+          "score",
+          "title",
+          "source",
+          "content"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "documentId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "knowledgeVersionId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "chunkId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "score": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "nullable": true
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "AiMessageDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "messageId",
+          "sessionId",
+          "processingStatus",
+          "generationNo",
+          "version",
+          "errorCode",
+          "userMessage",
+          "reply",
+          "references"
+        ],
+        "properties": {
+          "messageId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "sessionId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "processingStatus": {
+            "$ref": "#/components/schemas/AiMessageProcessingStatus"
+          },
+          "generationNo": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "userMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "reply": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiMessageView"
+              }
+            ],
+            "nullable": true
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiMessageReference"
+            }
+          }
+        }
+      },
+      "AiMessagePageResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AiMessagePage"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "AiMessageDetailResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AiMessageDetail"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "AiMessageReferences": {
+        "type": "array",
+        "maxItems": 5,
+        "items": {
+          "$ref": "#/components/schemas/AiMessageReference"
+        }
+      },
+      "AiMessageReferencesResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AiMessageReferences"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "AiMessageRetryInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "AiConsultationSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sessionId",
+          "petId",
+          "status",
+          "createdAt",
+          "lastMessageAt",
+          "version"
+        ],
+        "properties": {
+          "sessionId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "petId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "CLOSED"
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/DateTime"
+          },
+          "lastMessageAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "AiConsultationAuditPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiConsultationSummary"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "AiConsultationTranscriptReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assistantMessageId",
+          "reference"
+        ],
+        "properties": {
+          "assistantMessageId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/AiMessageReference"
+          }
+        }
+      },
+      "AiConsultationTranscript": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "session",
+          "messages",
+          "references"
+        ],
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/AiConsultationSummary"
+          },
+          "messages": {
+            "$ref": "#/components/schemas/AiMessagePage"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiConsultationTranscriptReference"
+            }
+          }
+        }
+      },
+      "AiConsultationPromptMessage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "content"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "system",
+              "user",
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "AiConsultationRetrievalTrace": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "FOUND",
+              "INSUFFICIENT",
+              "UNAVAILABLE"
+            ]
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "sourceLength": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "queryLength": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shortened": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AiConsultationInputSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "summaryThroughSeq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "previousBoundary": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "throughSeq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "summaryVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiConsultationPromptMessage"
+            }
+          },
+          "retrieval": {
+            "$ref": "#/components/schemas/AiConsultationRetrievalTrace"
+          },
+          "referenceChunkIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        }
+      },
+      "AiConsultationCallSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "provider",
+          "model",
+          "status",
+          "generationNo",
+          "promptTokens",
+          "completionTokens",
+          "cachedTokens",
+          "latencyMs",
+          "startedAt",
+          "finishedAt",
+          "errorCode",
+          "inputSnapshot"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GENERATION",
+              "SUMMARY",
+              "EMBEDDING"
+            ]
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CALLING",
+              "COMPLETED",
+              "FAILED",
+              "FAILED_UNKNOWN"
+            ]
+          },
+          "generationNo": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "promptTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true
+          },
+          "completionTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true
+          },
+          "cachedTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true
+          },
+          "latencyMs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "nullable": true
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "inputSnapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AiConsultationInputSnapshot"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "AiConsultationAuditDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "transcript",
+          "calls",
+          "hasMoreCalls"
+        ],
+        "properties": {
+          "transcript": {
+            "$ref": "#/components/schemas/AiConsultationTranscript"
+          },
+          "calls": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/AiConsultationCallSummary"
+            }
+          },
+          "hasMoreCalls": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AiConsultationTranscriptResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AiConsultationTranscript"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "AiConsultationAuditPageResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AiConsultationAuditPage"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "AiConsultationAuditDetailResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AiConsultationAuditDetail"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportMetric": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator",
+          "value"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "denominator": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "nullable": true
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          }
+        }
+      },
+      "ReportMetadata": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "timezone",
+          "from",
+          "to",
+          "generatedAt",
+          "cohortBasis"
+        ],
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "enum": [
+              "Asia/Shanghai"
+            ]
+          },
+          "from": {
+            "$ref": "#/components/schemas/DateTime"
+          },
+          "to": {
+            "$ref": "#/components/schemas/DateTime"
+          },
+          "generatedAt": {
+            "$ref": "#/components/schemas/DateTime"
+          },
+          "cohortBasis": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "SCHEDULED"
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "ReportAiOverview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sessions",
+          "owners",
+          "turns",
+          "completedTurns"
+        ],
+        "properties": {
+          "sessions": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "owners": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "turns": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "completedTurns": {
+            "$ref": "#/components/schemas/ReportMetric"
+          }
+        }
+      },
+      "ReportOverview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metadata",
+          "newAccounts",
+          "activeAccounts",
+          "newPets",
+          "newAppointments",
+          "currentPendingAppointments",
+          "ai"
+        ],
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/ReportMetadata"
+          },
+          "newAccounts": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "activeAccounts": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "newPets": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "newAppointments": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "currentPendingAppointments": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "ai": {
+            "$ref": "#/components/schemas/ReportAiOverview"
+          }
+        }
+      },
+      "ReportAppointmentStatusCount": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "count"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/AppointmentStatus"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "ReportCreatedCohort": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metadata",
+          "total",
+          "confirmationRate",
+          "statusCounts"
+        ],
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/ReportMetadata"
+          },
+          "total": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "confirmationRate": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "statusCounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportAppointmentStatusCount"
+            }
+          }
+        }
+      },
+      "ReportScheduledCohort": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metadata",
+          "total",
+          "completionRate",
+          "cancellationRate",
+          "noShowRate",
+          "unresolved",
+          "statusCounts"
+        ],
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/ReportMetadata"
+          },
+          "total": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "completionRate": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "cancellationRate": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "noShowRate": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "unresolved": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "statusCounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportAppointmentStatusCount"
+            }
+          }
+        }
+      },
+      "ReportTimeBucket": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to",
+          "label"
+        ],
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/DateTime"
+          },
+          "to": {
+            "$ref": "#/components/schemas/DateTime"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportAppointmentTrend": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bucket",
+          "createdCount",
+          "scheduledEndedCount"
+        ],
+        "properties": {
+          "bucket": {
+            "$ref": "#/components/schemas/ReportTimeBucket"
+          },
+          "createdCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "scheduledEndedCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "ReportAppointments": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "createdCohort",
+          "scheduledCohort",
+          "trend"
+        ],
+        "properties": {
+          "createdCohort": {
+            "$ref": "#/components/schemas/ReportCreatedCohort"
+          },
+          "scheduledCohort": {
+            "$ref": "#/components/schemas/ReportScheduledCohort"
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportAppointmentTrend"
+            }
+          }
+        }
+      },
+      "ReportDoctorRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "doctorId",
+          "doctorName",
+          "completed",
+          "currentPending",
+          "averageConfirmationMilliseconds"
+        ],
+        "properties": {
+          "doctorId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "doctorName": {
+            "type": "string"
+          },
+          "completed": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "currentPending": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "averageConfirmationMilliseconds": {
+            "$ref": "#/components/schemas/ReportMetric"
+          }
+        }
+      },
+      "ReportDoctors": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metadata",
+          "items"
+        ],
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/ReportMetadata"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportDoctorRow"
+            }
+          }
+        }
+      },
+      "ReportWorkload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metadata",
+          "doctorId",
+          "completed",
+          "currentPending"
+        ],
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/ReportMetadata"
+          },
+          "doctorId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "completed": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "currentPending": {
+            "$ref": "#/components/schemas/ReportMetric"
+          }
+        }
+      },
+      "ReportOverviewResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReportOverview"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportAppointmentsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReportAppointments"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportDoctorsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReportDoctors"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportWorkloadResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReportWorkload"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportAiUsage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metadata",
+          "usage",
+          "emergencyRate",
+          "sevenDayAppointmentConversion"
+        ],
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/ReportMetadata"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ReportAiOverview"
+          },
+          "emergencyRate": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "sevenDayAppointmentConversion": {
+            "$ref": "#/components/schemas/ReportMetric"
+          }
+        }
+      },
+      "ReportTokenTotal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "total",
+          "knownCalls"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "nullable": true
+          },
+          "knownCalls": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "ReportModelRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider",
+          "model",
+          "callKind",
+          "successRate",
+          "latencySamples",
+          "p50LatencyMilliseconds",
+          "p95LatencyMilliseconds",
+          "promptTokens",
+          "completionTokens",
+          "cachedTokens"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "callKind": {
+            "type": "string",
+            "enum": [
+              "GENERATION",
+              "SUMMARY",
+              "EMBEDDING"
+            ]
+          },
+          "successRate": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "latencySamples": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "p50LatencyMilliseconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "nullable": true
+          },
+          "p95LatencyMilliseconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "nullable": true
+          },
+          "promptTokens": {
+            "$ref": "#/components/schemas/ReportTokenTotal"
+          },
+          "completionTokens": {
+            "$ref": "#/components/schemas/ReportTokenTotal"
+          },
+          "cachedTokens": {
+            "$ref": "#/components/schemas/ReportTokenTotal"
+          }
+        }
+      },
+      "ReportModelUsage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metadata",
+          "items"
+        ],
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/ReportMetadata"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportModelRow"
+            }
+          }
+        }
+      },
+      "ReportAiUsageResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReportAiUsage"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportModelUsageResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReportModelUsage"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportDistributionCount": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "count"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "count": {
+            "$ref": "#/components/schemas/ReportMetric"
+          }
+        }
+      },
+      "ReportPetDistribution": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metadata",
+          "snapshotDate",
+          "activePets",
+          "species",
+          "ages",
+          "symptoms"
+        ],
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/ReportMetadata"
+          },
+          "snapshotDate": {
+            "$ref": "#/components/schemas/LocalDate"
+          },
+          "activePets": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "species": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportDistributionCount"
+            }
+          },
+          "ages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportDistributionCount"
+            }
+          },
+          "symptoms": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/ReportDistributionCount"
+            }
+          }
+        }
+      },
+      "ReportContentTrend": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bucket",
+          "views"
+        ],
+        "properties": {
+          "bucket": {
+            "$ref": "#/components/schemas/ReportTimeBucket"
+          },
+          "views": {
+            "$ref": "#/components/schemas/ReportMetric"
+          }
+        }
+      },
+      "ReportGuideRank": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "guideId",
+          "title",
+          "views"
+        ],
+        "properties": {
+          "guideId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "views": {
+            "$ref": "#/components/schemas/ReportMetric"
+          }
+        }
+      },
+      "ReportContentDistribution": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metadata",
+          "totalViews",
+          "trend",
+          "guideRanking"
+        ],
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/ReportMetadata"
+          },
+          "totalViews": {
+            "$ref": "#/components/schemas/ReportMetric"
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportContentTrend"
+            }
+          },
+          "guideRanking": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/ReportGuideRank"
+            }
+          }
+        }
+      },
+      "ReportPetDistributionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReportPetDistribution"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportContentDistributionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReportContentDistribution"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
       "KnowledgeCreatedDocumentResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -20132,10 +22920,18 @@
       },
       "ScreeningAnswers": {
         "type": "object",
-        "additionalProperties": true,
+        "nullable": true,
+        "maxProperties": 50,
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
         "properties": {
           "consciousness": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           },
           "breathingDifficulty": {
             "type": "string",

@@ -50,7 +50,11 @@ hospital:
   address: ${HOSPITAL_ADDRESS:请配置医院地址}
   phone: ${HOSPITAL_PHONE:}
   business-hours: ${HOSPITAL_BUSINESS_HOURS:09:00-18:00}
+  latitude: ${HOSPITAL_LATITUDE:}
+  longitude: ${HOSPITAL_LONGITUDE:}
 identity:
+  auth:
+    web-origin: ${IDENTITY_WEB_ORIGIN:}
   wechat:
     mode: ${WECHAT_MODE:disabled}
     app-id: ${WECHAT_APP_ID:}
@@ -87,10 +91,31 @@ storage:
     access-key: ${S3_ACCESS_KEY:}
     secret-key: ${S3_SECRET_KEY:}
 ai:
+  consultation:
+    worker-enabled: ${AI_CONSULTATION_WORKER_ENABLED:false}
+    interval-ms: ${AI_CONSULTATION_WORKER_INTERVAL_MS:1000}
   deepseek:
     endpoint: ${DEEPSEEK_ENDPOINT:https://api.deepseek.com}
     api-key: ${DEEPSEEK_API_KEY:}
     model: ${DEEPSEEK_MODEL:deepseek-flash}
     connect-timeout-ms: ${DEEPSEEK_CONNECT_TIMEOUT_MS:3000}
     read-timeout-ms: ${DEEPSEEK_READ_TIMEOUT_MS:60000}
+rag:
+  qdrant:
+    enabled: ${QDRANT_ENABLED:false}
+    endpoint: ${QDRANT_ENDPOINT:http://127.0.0.1:6333}
+    api-key: ${QDRANT_API_KEY:}
+    collection: ${QDRANT_COLLECTION:pet_knowledge_v1}
+    connect-timeout-ms: ${QDRANT_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${QDRANT_READ_TIMEOUT_MS:10000}
+  embedding:
+    enabled: ${EMBEDDING_ENABLED:false}
+    endpoint: ${EMBEDDING_ENDPOINT:http://127.0.0.1:8188}
+    token: ${EMBEDDING_INTERNAL_TOKEN:}
+    read-timeout-ms: ${EMBEDDING_READ_TIMEOUT_MS:45000}
+  index:
+    worker-enabled: ${KNOWLEDGE_INDEX_WORKER_ENABLED:false}
+    interval-ms: ${KNOWLEDGE_INDEX_INTERVAL_MS:2000}
+    lease-seconds: ${KNOWLEDGE_INDEX_LEASE_SECONDS:120}
+    batch-size: ${KNOWLEDGE_INDEX_BATCH_SIZE:16}
 

@@ -1,5 +1,7 @@
 package com.pethospital;
 
+import javax.sql.DataSource;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -59,8 +61,8 @@ class M0602IT {
     @Autowired Rs256AccessTokenIssuer tokenIssuer;
 
     @AfterAll
-    static void stopIsolatedMySql() {
-        MYSQL.close();
+    static void stopIsolatedMySql(@Autowired DataSource dataSource) throws Exception {
+        MYSQL.close(dataSource);
     }
 
     @BeforeEach
@@ -94,7 +96,7 @@ class M0602IT {
         String response = mockMvc.perform(get("/api/v1/doctors")
                 .header(HttpHeaders.AUTHORIZATION, miniBearer()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("2"))
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(2))
             .andExpect(jsonPath("$.data.items[0].doctorId").value(Long.toString(CAT_DOCTOR)))
             .andExpect(jsonPath("$.data.items[1].doctorId").value(Long.toString(DOG_DOCTOR)))
             .andExpect(jsonPath("$.data.items[0].introduction").doesNotExist())
@@ -111,20 +113,20 @@ class M0602IT {
                 .queryParam("specialty", "猫科")
                 .header(HttpHeaders.AUTHORIZATION, miniBearer()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("1"))
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(1))
             .andExpect(jsonPath("$.data.items[0].doctorId").value(Long.toString(CAT_DOCTOR)));
 
         mockMvc.perform(get("/api/v1/doctors")
                 .queryParam("specialty", "%")
                 .header(HttpHeaders.AUTHORIZATION, miniBearer()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("0"));
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(0));
 
         mockMvc.perform(get("/api/v1/doctors")
                 .queryParam("page", "2").queryParam("pageSize", "1")
                 .header(HttpHeaders.AUTHORIZATION, miniBearer()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("2"))
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(2))
             .andExpect(jsonPath("$.data.items[0].doctorId").value(Long.toString(DOG_DOCTOR)));
     }
 
@@ -169,7 +171,7 @@ class M0602IT {
         mockMvc.perform(get("/api/v1/doctors")
                 .header(HttpHeaders.AUTHORIZATION, miniBearer()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("0"));
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(0));
         mockMvc.perform(get("/api/v1/doctors/{doctorId}", CAT_DOCTOR)
                 .header(HttpHeaders.AUTHORIZATION, miniBearer()))
             .andExpect(status().isNotFound());

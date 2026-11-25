@@ -45,3 +45,5 @@ Docker Desktop4.86.0（236216），Linux Engine29.7.2，Compose插件5.3.1，amd
 | python:3.11.14-slim-bookworm | python@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d |
 
 Testcontainers1.21.4本次使用固定辅助清理镜像 `testcontainers/ryuk:0.12.0`，本机RepoDigest为 `testcontainers/ryuk@sha256:dd3f023a6ed7015b3f95a49ccd65a2daf0c56e681422c12952b19a810dfa6298`。它只管理临时测试容器，不属于项目 `pet-hospital` 容器组。
+
+2026-11-25本机演示复核：Codex缓存Node实际为24.22.3，pnpm仍为10.20.0。当前双端类型/Vitest及OpenAPI检查均使用此实际运行时；未覆盖全局PATH/JAVA_HOME、未更改已固定依赖或部署镜像版本。前文24.22.1为历史环境记录。

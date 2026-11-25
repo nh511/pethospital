@@ -1,5 +1,8 @@
 package com.pethospital.pet;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
@@ -116,7 +119,7 @@ public final class PetDtos {
     ) {
     }
 
-    public record PetPage(List<PetView> items, int page, int pageSize, long total) {
+    public record PetPage(List<PetView> items, int page, int pageSize, @JsonSerialize(using = NumericLongSerializer.class) long total) {
         public PetPage {
             items = List.copyOf(items);
         }

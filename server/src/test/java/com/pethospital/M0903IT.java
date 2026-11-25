@@ -1,19 +1,21 @@
 package com.pethospital;
 
+import javax.sql.DataSource;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.pethospital.health.GuideViewDate;
 import com.pethospital.identity.Rs256AccessTokenIssuer;
 import com.pethospital.testing.MySqlTestContainer;
 import com.pethospital.testing.TestTags;
 import java.sql.Timestamp;
-import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -21,24 +23,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @Tag(TestTags.MYSQL_IT)
-@SpringBootTest(
-    classes = {PetHospitalApplication.class, M0903IT.FixedClockConfig.class},
-    properties = {"springdoc.api-docs.enabled=false", "identity.jwt.allow-ephemeral=true"}
-)
+@SpringBootTest(properties = {"springdoc.api-docs.enabled=false", "identity.jwt.allow-ephemeral=true"})
 @AutoConfigureMockMvc
 class M0903IT {
     private static final MySqlTestContainer MYSQL = MySqlTestContainer.start();
-    private static final Instant NOW = Instant.parse("2026-01-01T16:30:00Z");
+    private static final Instant SHANGHAI_MIDNIGHT = Instant.parse("2026-01-01T16:00:00Z");
+    private static final Instant DEFAULT_VIEW_TIME = SHANGHAI_MIDNIGHT.plusSeconds(1800);
+    private static final AtomicReference<Instant> VIEW_TIME = new AtomicReference<>(DEFAULT_VIEW_TIME);
     private static final long USER1 = 94_001;
     private static final long USER2 = 94_002;
     private static final long DOCTOR = 94_003;
@@ -50,13 +49,11 @@ class M0903IT {
     private static final long DRAFT = 94_203;
     private static final long OFFLINE = 94_204;
 
-    @TestConfiguration
-    static class FixedClockConfig {
-        @Bean
-        @Primary
-        Clock m0903Clock() {
-            return Clock.fixed(NOW, ZoneOffset.UTC);
-        }
+    @TestBean(enforceOverride = true)
+    GuideViewDate guideViewDate;
+
+    static GuideViewDate guideViewDate() {
+        return new GuideViewDate(VIEW_TIME::get);
     }
 
     @DynamicPropertySource
@@ -71,12 +68,13 @@ class M0903IT {
     @Autowired Rs256AccessTokenIssuer tokenIssuer;
 
     @AfterAll
-    static void stopIsolatedMySql() {
-        MYSQL.close();
+    static void stopIsolatedMySql(@Autowired DataSource dataSource) throws Exception {
+        MYSQL.close(dataSource);
     }
 
     @BeforeEach
     void resetFixtures() {
+        VIEW_TIME.set(DEFAULT_VIEW_TIME);
         jdbc.update("DELETE FROM guide_view_event");
         jdbc.update("DELETE FROM health_guide WHERE id>=94200");
         jdbc.update("DELETE FROM auth_session WHERE user_id>=94000");
@@ -88,10 +86,10 @@ class M0903IT {
         seedSession(SESSION1, USER1, "MINI");
         seedSession(SESSION2, USER2, "MINI");
         seedSession(DOCTOR_SESSION, DOCTOR, "WEB");
-        seedGuide(GUIDE1, "猫咪护理", "CAT", "DAILY_CARE", "PUBLISHED", NOW.minusSeconds(60));
-        seedGuide(GUIDE2, "犬只护理", "DOG", "DAILY_CARE", "PUBLISHED", NOW.minusSeconds(120));
+        seedGuide(GUIDE1, "猫咪护理", "CAT", "DAILY_CARE", "PUBLISHED", SHANGHAI_MIDNIGHT.minusSeconds(60));
+        seedGuide(GUIDE2, "犬只护理", "DOG", "DAILY_CARE", "PUBLISHED", SHANGHAI_MIDNIGHT.minusSeconds(120));
         seedGuide(DRAFT, "猫咪草稿", "CAT", "DRAFT_ONLY", "DRAFT", null);
-        seedGuide(OFFLINE, "猫咪下架", "CAT", "OFFLINE_ONLY", "OFFLINE", NOW.minusSeconds(180));
+        seedGuide(OFFLINE, "猫咪下架", "CAT", "OFFLINE_ONLY", "OFFLINE", SHANGHAI_MIDNIGHT.minusSeconds(180));
     }
 
     @Test
@@ -102,7 +100,7 @@ class M0903IT {
                 .param("categoryCode", "daily_care")
                 .param("keyword", "猫咪"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("1"))
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(1))
             .andExpect(jsonPath("$.data.items[0].guideId").value(Long.toString(GUIDE1)))
             .andExpect(jsonPath("$.data.items[0].body").doesNotExist())
             .andExpect(jsonPath("$.data.items[0].editorUserId").doesNotExist())
@@ -112,7 +110,7 @@ class M0903IT {
                 .header(HttpHeaders.AUTHORIZATION, user1Bearer())
                 .param("keyword", "%"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("0"));
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(0));
     }
 
     @Test
@@ -140,6 +138,22 @@ class M0903IT {
         }
         assertThat(count("SELECT COUNT(*) FROM guide_view_event WHERE guide_id=" + GUIDE1
             + " AND user_id=" + USER1)).isOne();
+    }
+
+    @Test
+    void sameSessionRecordsTwoDatesAcrossShanghaiMidnightWithinOneUtcDay() throws Exception {
+        String bearer = user1Bearer();
+        for (Instant time : List.of(SHANGHAI_MIDNIGHT.minusMillis(1), SHANGHAI_MIDNIGHT,
+            SHANGHAI_MIDNIGHT.plusMillis(1))) {
+            VIEW_TIME.set(time);
+            mockMvc.perform(get("/api/v1/health/guides/{guideId}", GUIDE1)
+                    .header(HttpHeaders.AUTHORIZATION, bearer))
+                .andExpect(status().isOk());
+        }
+        assertThat(jdbc.queryForList("""
+            SELECT view_date FROM guide_view_event WHERE guide_id=? AND user_id=? ORDER BY view_date
+            """, LocalDate.class, GUIDE1, USER1))
+            .containsExactly(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 2));
     }
 
     @Test
@@ -216,12 +230,13 @@ class M0903IT {
     }
 
     private void seedSession(long id, long userId, String clientType) {
+        Instant now = Instant.now();
         jdbc.update("""
             INSERT INTO auth_session(
                 id,user_id,client_type,refresh_token_hash,family_id,expires_at,last_seen_at,created_at,updated_at
             ) VALUES (?,?,?,?,?,?,?,?,?)
             """, id, userId, clientType, "%064d".formatted(id), "family-" + id,
-            Timestamp.from(NOW.plusSeconds(172_800)), Timestamp.from(NOW), Timestamp.from(NOW), Timestamp.from(NOW));
+            Timestamp.from(now.plusSeconds(172_800)), Timestamp.from(now), Timestamp.from(now), Timestamp.from(now));
     }
 
     private long count(String sql) {

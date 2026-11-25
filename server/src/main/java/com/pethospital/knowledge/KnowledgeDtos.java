@@ -1,5 +1,9 @@
 package com.pethospital.knowledge;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -54,6 +58,18 @@ public final class KnowledgeDtos {
         String knowledgeVersionId, String documentId, String reviewStatus, String reviewerUserId, Instant reviewedAt, int version
     ) { }
 
+    public record PublishDocument(@NotNull @Min(0) Integer version, @NotNull @Positive Long knowledgeVersionId) { }
+
+    public record OfflineDocument(@NotNull @Min(0) Integer version, @NotBlank @Size(max = 500) String reason) { }
+
+    public record PublicationReceipt(String documentId, String status, String activeVersionId, int version) { }
+
+    public record SearchPreview(
+        @NotBlank @Size(max = RagRetriever.MAX_QUERY_LENGTH) String query,
+        @NotBlank @Pattern(regexp = "[A-Za-z0-9_]{2,32}") String speciesCode,
+        @Min(1) @Max(RagRetriever.MAX_TOP_K) Integer topK
+    ) { }
+
     public record DocumentView(
         String documentId, String title, String speciesCode, String categoryCode, List<String> tags,
         String status, String activeVersionId, String creatorUserId, int version, Instant createdAt, Instant updatedAt
@@ -71,5 +87,5 @@ public final class KnowledgeDtos {
 
     public record CreatedVersion(String documentId, String knowledgeVersionId, int versionNo, int version) { }
 
-    public record Page<T>(List<T> items, int page, int pageSize, long total) { }
+    public record Page<T>(List<T> items, int page, int pageSize, @JsonSerialize(using = NumericLongSerializer.class) long total) { }
 }

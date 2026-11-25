@@ -1,0 +1,3 @@
+.section-title{font-size:32rpx;font-weight:600}.error{color:#a22929;line-height:1.8}button{font-size:28rpx;margin-top:20rpx}
+
+.choice,input,textarea{box-sizing:border-box;width:100%;padding:20rpx;border:1rpx solid #c6d3ce;border-radius:12rpx;margin-top:16rpx;font-size:28rpx}.doctor-row{padding:20rpx;border:1rpx solid #dae4df;border-radius:12rpx;margin-top:20rpx;font-size:28rpx}.selected{border:2rpx solid #26704f;background:#edf7f1}.slot{white-space:normal;line-height:1.8}.notice{color:#216344;line-height:1.8;margin-top:20rpx;font-size:28rpx}.separated{margin-top:32rpx}

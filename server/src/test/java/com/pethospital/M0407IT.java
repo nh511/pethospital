@@ -1,5 +1,7 @@
 package com.pethospital;
 
+import javax.sql.DataSource;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -57,8 +59,8 @@ class M0407IT {
     JdbcTemplate jdbc;
 
     @AfterAll
-    static void stopIsolatedMySql() {
-        MYSQL.close();
+    static void stopIsolatedMySql(@Autowired DataSource dataSource) throws Exception {
+        MYSQL.close(dataSource);
     }
 
     @BeforeEach
@@ -163,7 +165,7 @@ class M0407IT {
                 .queryParam("action", "ADMIN_AUDIT_LOG_READ")
                 .with(admin(AUDITOR)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("0"));
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(0));
         assertThat(countAudit("actor_user_id=" + AUDITOR + " AND action='ADMIN_AUDIT_LOG_READ'"))
             .isEqualTo(1);
 

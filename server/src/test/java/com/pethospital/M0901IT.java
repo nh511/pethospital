@@ -1,5 +1,7 @@
 package com.pethospital;
 
+import javax.sql.DataSource;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -62,8 +64,8 @@ class M0901IT {
     @Autowired Rs256AccessTokenIssuer tokenIssuer;
 
     @AfterAll
-    static void stopIsolatedMySql() {
-        MYSQL.close();
+    static void stopIsolatedMySql(@Autowired DataSource dataSource) throws Exception {
+        MYSQL.close(dataSource);
     }
 
     @BeforeEach
@@ -117,7 +119,7 @@ class M0901IT {
         mockMvc.perform(get("/api/v1/staff/health/guides")
                 .header(HttpHeaders.AUTHORIZATION, doctorBearer()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.data.total").value("1"))
+            .andExpect(jsonPath("$.data.total").isNumber()).andExpect(jsonPath("$.data.total").value(1))
             .andExpect(jsonPath("$.data.items[0].guideId").value(Long.toString(guideId)));
         mockMvc.perform(get("/api/v1/staff/health/guides/{guideId}", guideId)
                 .header(HttpHeaders.AUTHORIZATION, doctorBearer()))

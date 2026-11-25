@@ -1,5 +1,8 @@
 package com.pethospital.shared;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 
@@ -21,7 +24,7 @@ public final class OperationsLogDtos {
     ) {
     }
 
-    public record AuditLogPage(List<AuditLogView> items, int page, int pageSize, long total) {
+    public record AuditLogPage(List<AuditLogView> items, int page, int pageSize, @JsonSerialize(using = NumericLongSerializer.class) long total) {
         public AuditLogPage {
             items = List.copyOf(items);
         }
@@ -43,7 +46,7 @@ public final class OperationsLogDtos {
         Integer promptTokens,
         Integer completionTokens,
         Integer cachedTokens,
-        Long latencyMs,
+        @JsonSerialize(as = Number.class) Long latencyMs,
         String startedAt,
         String finishedAt,
         String errorCode,
@@ -52,7 +55,7 @@ public final class OperationsLogDtos {
     ) {
     }
 
-    public record AiCallLogPage(List<AiCallLogView> items, int page, int pageSize, long total) {
+    public record AiCallLogPage(List<AiCallLogView> items, int page, int pageSize, @JsonSerialize(using = NumericLongSerializer.class) long total) {
         public AiCallLogPage {
             items = List.copyOf(items);
         }

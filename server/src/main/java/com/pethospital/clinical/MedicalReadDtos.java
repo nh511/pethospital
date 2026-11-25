@@ -1,5 +1,8 @@
 package com.pethospital.clinical;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
 import com.pethospital.clinical.MedicalDraftDtos.MedicalRecordInput;
 import java.time.Instant;
 import java.util.List;
@@ -21,5 +24,5 @@ public final class MedicalReadDtos {
         Content before, Content after, List<String> changedFields
     ) { }
 
-    public record Page<T>(List<T> items, int page, int pageSize, long total) { }
+    public record Page<T>(List<T> items, int page, int pageSize, @JsonSerialize(using = NumericLongSerializer.class) long total) { }
 }

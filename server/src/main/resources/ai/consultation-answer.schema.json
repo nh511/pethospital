@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Consultation model answer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "riskLevel", "riskReasons", "possibleCauses", "followupQuestions", "careAdvice",
+    "avoidActions", "appointmentRecommended", "referenceIds"
+  ],
+  "properties": {
+    "riskLevel": {"type": "string", "enum": ["EMERGENCY", "URGENT", "ROUTINE", "UNKNOWN"]},
+    "riskReasons": {"type": "array", "maxItems": 6, "items": {"type": "string", "minLength": 1, "maxLength": 400, "pattern": "\\S"}},
+    "possibleCauses": {"type": "array", "maxItems": 6, "items": {"type": "string", "minLength": 1, "maxLength": 400, "pattern": "\\S"}},
+    "followupQuestions": {"type": "array", "maxItems": 6, "items": {"type": "string", "minLength": 1, "maxLength": 400, "pattern": "\\S"}},
+    "careAdvice": {"type": "array", "maxItems": 6, "items": {"type": "string", "minLength": 1, "maxLength": 400, "pattern": "\\S"}},
+    "avoidActions": {"type": "array", "maxItems": 6, "items": {"type": "string", "minLength": 1, "maxLength": 400, "pattern": "\\S"}},
+    "appointmentRecommended": {"type": "boolean"},
+    "referenceIds": {
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 2, "maxLength": 2, "pattern": "^R[1-5]$"}
+    }
+  }
+}

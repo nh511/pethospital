@@ -1,0 +1,34 @@
+<view class="card">
+  <view class="title">{{pet ? pet.name : '新建宠物资料'}}</view>
+  <view wx:if="{{pet.status === 'ARCHIVED'}}" class="note">已归档 · 历史资料只读</view>
+  <view wx:if="{{busy}}" class="note">正在处理…</view><view wx:if="{{error}}" class="error" role="alert">{{error}}</view>
+  <view wx:if="{{message}}" class="success" role="status">{{message}}</view>
+  <button bindtap="reload" disabled="{{busy}}">{{stale ? '重新加载最新资料' : '刷新资料'}}</button><button wx:if="{{error}}" bindtap="login">登录 / 账号中心</button>
+  <button wx:if="{{pet}}" bindtap="openLogs">主人健康日志</button><button wx:if="{{pet}}" bindtap="openArchive">正式病历与健康时间线</button>
+</view>
+<view class="card">
+  <view class="section-title">基础资料 · 主人填写</view>
+  <label class="field">名字<input data-field="name" value="{{form.name}}" bindinput="input" maxlength="64" disabled="{{busy || stale || pet.status === 'ARCHIVED'}}"/></label>
+  <view class="field">物种<picker data-field="speciesCode" range="{{speciesLabels}}" value="{{speciesIndex}}" bindchange="select" disabled="{{busy || stale || pet.status === 'ARCHIVED'}}"><view class="choice">{{speciesLabels[speciesIndex]}}</view></picker></view>
+  <label class="field">品种<input data-field="breed" value="{{form.breed}}" bindinput="input" maxlength="64" placeholder="未知可留空" disabled="{{busy || stale || pet.status === 'ARCHIVED'}}"/></label>
+  <view class="field">性别<picker data-field="sex" range="{{sexLabels}}" value="{{sexIndex}}" bindchange="select" disabled="{{busy || stale || pet.status === 'ARCHIVED'}}"><view class="choice">{{sexLabels[sexIndex]}}</view></picker></view>
+  <view class="field">生日<picker mode="date" data-field="birthDate" value="{{form.birthDate}}" bindchange="input" disabled="{{busy || stale || pet.status === 'ARCHIVED'}}"><view class="choice">{{form.birthDate || '未知（可选日期）'}}</view></picker><button wx:if="{{form.birthDate && pet.status !== 'ARCHIVED'}}" size="mini" bindtap="clearBirthday" disabled="{{busy || stale}}">设为未知</button></view>
+  <view class="field">绝育状态<picker data-field="neutered" range="{{neuteredLabels}}" value="{{neuteredIndex}}" bindchange="select" disabled="{{busy || stale || pet.status === 'ARCHIVED'}}"><view class="choice">{{neuteredLabels[neuteredIndex]}}</view></picker></view>
+  <view class="field">宠物图片<view class="note">{{form.avatarFileId ? '已有图片' : '尚未设置图片'}}</view><button wx:if="{{form.avatarFileId}}" bindtap="previewPhoto" disabled="{{busy || avatarPending}}">查看图片</button></view>
+  <block wx:if="{{pet.status !== 'ARCHIVED'}}"><button bindtap="choosePhoto" disabled="{{busy || stale}}">选择并上传宠物图片</button><progress wx:if="{{uploadProgress !== null}}" percent="{{uploadProgress}}" show-info/><button wx:if="{{avatarPending}}" bindtap="resetPhoto" disabled="{{busy}}">放弃本次图片</button><button wx:if="{{form.avatarFileId}}" bindtap="removePhoto" disabled="{{busy || stale}}">移除图片（保存后生效）</button></block>
+  <view class="field">主人自述（供医生参考）<textarea data-field="ownerHealthNotes" value="{{form.ownerHealthNotes}}" bindinput="input" maxlength="10000" auto-height placeholder="填写日常观察、既往经历或需要说明的情况" disabled="{{busy || stale || pet.status === 'ARCHIVED'}}"/></view>
+  <view class="note">主人自述与医生临床记录分别保存，不能在此修改诊断。</view>
+  <button wx:if="{{pet.status !== 'ARCHIVED'}}" type="primary" bindtap="save" disabled="{{busy || stale || avatarPending}}">保存资料</button>
+</view>
+<view wx:if="{{pet}}" class="card">
+  <view class="section-title">健康日志体重 · 主人记录</view>
+  <view wx:if="{{pet.clinicalSummary.latestWeight}}" class="note">{{pet.clinicalSummary.latestWeight.weightKg}} kg · 观察时间（UTC）{{pet.clinicalSummary.latestWeight.observedAt}}</view><view wx:else class="note">暂无体重记录</view>
+  <view class="section-title separated">医生已提交病历摘要 · 只读</view>
+  <block wx:if="{{pet.clinicalSummary.submittedHistory}}">
+    <view class="note">来源病历 {{pet.clinicalSummary.submittedHistory.recordId}} · 修订 {{pet.clinicalSummary.submittedHistory.revisionNo}} · 提交时间（UTC）{{pet.clinicalSummary.submittedHistory.sourceAt}}</view>
+    <view class="label">过敏记录</view><view wx:for="{{allergies}}" wx:key="key" class="note">{{item.text}}</view><view wx:if="{{!allergies.length}}" class="note">未记录</view>
+    <view class="label">慢性病记录</view><view wx:for="{{chronicConditions}}" wx:key="key" class="note">{{item.text}}</view><view wx:if="{{!chronicConditions.length}}" class="note">未记录</view>
+    <view class="label">用药记录</view><view wx:for="{{medications}}" wx:key="key" class="note">{{item.name || '名称未记录'}} · {{item.dosage || '剂量未记录'}} · {{item.frequency || '频次未记录'}} · {{item.duration || '疗程未记录'}}</view><view wx:if="{{!medications.length}}" class="note">未记录</view>
+  </block><view wx:else class="note">暂无已提交病历摘要，不代表没有相关病史。</view>
+</view>
+<view wx:if="{{pet.status === 'ACTIVE'}}" class="card"><view class="note">归档不会删除历史资料。有待办预约或处理中问诊时，须先处理相关业务。</view><button bindtap="archive" disabled="{{busy || stale}}">归档宠物</button></view>

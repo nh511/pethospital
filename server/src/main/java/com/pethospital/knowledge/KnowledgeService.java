@@ -14,9 +14,12 @@ import com.pethospital.knowledge.KnowledgeDtos.CreateVersion;
 import com.pethospital.knowledge.KnowledgeDtos.CreatedDocument;
 import com.pethospital.knowledge.KnowledgeDtos.CreatedVersion;
 import com.pethospital.knowledge.KnowledgeDtos.DocumentView;
+import com.pethospital.knowledge.KnowledgeDtos.OfflineDocument;
 import com.pethospital.knowledge.KnowledgeDtos.Page;
 import com.pethospital.knowledge.KnowledgeDtos.PatchDocument;
 import com.pethospital.knowledge.KnowledgeDtos.PatchVersion;
+import com.pethospital.knowledge.KnowledgeDtos.PublicationReceipt;
+import com.pethospital.knowledge.KnowledgeDtos.PublishDocument;
 import com.pethospital.knowledge.KnowledgeDtos.ReviewReceipt;
 import com.pethospital.knowledge.KnowledgeDtos.ReviewVersion;
 import com.pethospital.knowledge.KnowledgeDtos.SubmitReview;
@@ -76,6 +79,7 @@ public class KnowledgeService {
     private final CurrentIdentityProvider identities;
     private final ResourceAccessPolicy access;
     private final DoctorSlotService doctors;
+    private final KnowledgeVisibility visibility;
     private final IdempotencyService idempotency;
     private final AuditService audit;
     private final FileBindingService files;
@@ -83,12 +87,14 @@ public class KnowledgeService {
 
     public KnowledgeService(
         ObjectProvider<JdbcTemplate> templates, CurrentIdentityProvider identities, ResourceAccessPolicy access,
-        DoctorSlotService doctors, IdempotencyService idempotency, AuditService audit, FileBindingService files, ObjectMapper json
+        DoctorSlotService doctors, KnowledgeVisibility visibility, IdempotencyService idempotency, AuditService audit,
+        FileBindingService files, ObjectMapper json
     ) {
         this.templates = templates;
         this.identities = identities;
         this.access = access;
         this.doctors = doctors;
+        this.visibility = visibility;
         this.idempotency = idempotency;
         this.audit = audit;
         this.files = files;
@@ -138,10 +144,15 @@ public class KnowledgeService {
         String species = request.speciesCode() == null ? current.speciesCode() : code(request.speciesCode());
         String category = request.categoryCode() == null ? current.categoryCode() : code(request.categoryCode());
         List<String> tags = request.tags() == null ? current.tags() : tags(request.tags());
-        boolean classificationChanged = !species.equals(current.speciesCode()) || !category.equals(current.categoryCode())
-            || !tags.equals(current.tags());
-        if (classificationChanged && wasPublished(jdbc, id, current)) {
+        boolean indexLabelsChanged = !species.equals(current.speciesCode()) || !category.equals(current.categoryCode());
+        if ((indexLabelsChanged || !tags.equals(current.tags())) && wasPublished(jdbc, id, current)) {
             throw conflict("KNOWLEDGE_CLASSIFICATION_FROZEN", "已发布过的文档不能修改物种、分类或标签");
+        }
+        if (indexLabelsChanged && Boolean.TRUE.equals(jdbc.queryForObject("""
+            SELECT EXISTS(SELECT 1 FROM knowledge_index_job j JOIN knowledge_version v ON v.id=j.knowledge_version_id
+                WHERE v.document_id=?)
+            """, Boolean.class, id))) {
+            throw conflict("KNOWLEDGE_INDEX_LABELS_FROZEN", "已建立索引任务的文档不能修改物种或分类");
         }
         jdbc.update("""
             UPDATE knowledge_document SET title=?,species_code=?,category_code=?,tags_json=CAST(? AS JSON),version=version+1
@@ -278,6 +289,64 @@ public class KnowledgeService {
             });
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public PublicationReceipt publish(long documentId, PublishDocument request, String key) {
+        CurrentIdentity actor = requireAdmin();
+        return idempotency.execute(command(actor, "KNOWLEDGE_DOCUMENT_PUBLISH", "KNOWLEDGE_DOCUMENT",
+            DOCUMENTS + "/" + documentId + "/publish", key, request), PublicationReceipt.class, () -> {
+                JdbcTemplate jdbc = templates.getObject();
+                DocumentView current = findDocument(jdbc, documentId, true);
+                requireVersion(current.version(), request.version());
+                long versionId = request.knowledgeVersionId();
+                String review = jdbc.query("""
+                    SELECT review_status FROM knowledge_version WHERE id=? AND document_id=? FOR UPDATE
+                    """, rs -> rs.next() ? rs.getString(1) : null, versionId, documentId);
+                if (review == null) {
+                    throw missingVersion();
+                }
+                if (!"APPROVED".equals(review) || !visibility.hasReadyIndex(versionId)) {
+                    throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "KNOWLEDGE_NOT_READY", "发布需要批准版本和就绪索引");
+                }
+                if ("PUBLISHED".equals(current.status()) && Long.toString(versionId).equals(current.activeVersionId())) {
+                    throw conflict("KNOWLEDGE_ALREADY_PUBLISHED", "当前知识版本已发布");
+                }
+                jdbc.update("""
+                    UPDATE knowledge_version SET published_at=UTC_TIMESTAMP(3),version=version+1
+                    WHERE id=? AND published_at IS NULL
+                    """, versionId);
+                jdbc.update("""
+                    UPDATE knowledge_document SET status='PUBLISHED',active_version_id=?,version=version+1 WHERE id=?
+                    """, versionId, documentId);
+                return publicationResult(jdbc, documentId, current);
+            });
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public PublicationReceipt offline(long documentId, OfflineDocument request, String key) {
+        CurrentIdentity actor = requireAdmin();
+        var command = new IdempotencyCommand(actor.userId(), ActorType.ADMIN, "KNOWLEDGE_DOCUMENT_OFFLINE", "KNOWLEDGE_DOCUMENT",
+            "POST", DOCUMENTS + "/" + documentId + "/offline", key, request, null, request.reason().strip(), null);
+        return idempotency.execute(command, PublicationReceipt.class, () -> {
+            JdbcTemplate jdbc = templates.getObject();
+            DocumentView current = findDocument(jdbc, documentId, true);
+            requireVersion(current.version(), request.version());
+            if (!"PUBLISHED".equals(current.status())) {
+                throw conflict("KNOWLEDGE_DOCUMENT_NOT_PUBLISHED", "仅已发布文档可以下架");
+            }
+            jdbc.update("UPDATE knowledge_document SET status='OFFLINE',version=version+1 WHERE id=?", documentId);
+            return publicationResult(jdbc, documentId, current);
+        });
+    }
+
+    private IdempotentResult<PublicationReceipt> publicationResult(JdbcTemplate jdbc, long id, DocumentView before) {
+        PublicationReceipt result = publicationReceipt(findDocument(jdbc, id, false));
+        return new IdempotentResult<>(result, id, json.valueToTree(Map.of("before", publicationReceipt(before), "after", result)));
+    }
+
+    private static PublicationReceipt publicationReceipt(DocumentView document) {
+        return new PublicationReceipt(document.documentId(), document.status(), document.activeVersionId(), document.version());
+    }
+
     private VersionDetail lockVersion(JdbcTemplate jdbc, long id) {
         Long documentId = jdbc.query("SELECT document_id FROM knowledge_version WHERE id=?",
             rs -> rs.next() ? rs.getLong(1) : null, id);
@@ -375,7 +444,7 @@ public class KnowledgeService {
         return actor;
     }
 
-    private void requireReader() {
+    void requireReader() {
         CurrentIdentity actor = identities.require();
         if (!"WEB".equals(actor.clientType()) || !actor.authorities().contains("ROLE_ADMIN")) {
             access.requireDoctorScope();
@@ -469,7 +538,7 @@ public class KnowledgeService {
         throw invalid("来源链接须为有效的 HTTPS URL");
     }
 
-    private static String contentHash(String content) {
+    static String contentHash(String content) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException impossible) {

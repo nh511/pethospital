@@ -1,8 +1,11 @@
 package com.pethospital.ai;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectReader;
 import com.pethospital.ai.DeepSeekDtos.Completion;
 import com.pethospital.ai.DeepSeekDtos.PromptMessage;
 import com.pethospital.ai.DeepSeekDtos.Usage;
@@ -25,6 +28,7 @@ import org.springframework.web.client.RestClient;
 public final class DeepSeekAdapter {
     private final RestClient client;
     private final ObjectMapper objectMapper;
+    private final ObjectReader answerReader;
     private final DeepSeekPromptSanitizer sanitizer;
     private final String apiKey;
     private final String model;
@@ -40,6 +44,9 @@ public final class DeepSeekAdapter {
         @Value("${ai.deepseek.read-timeout-ms:60000}") int readTimeoutMs
     ) {
         this.objectMapper = objectMapper;
+        this.answerReader = objectMapper.reader()
+            .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .with(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
         this.sanitizer = sanitizer;
         this.apiKey = apiKey == null ? "" : apiKey.strip();
         this.model = model.strip();
@@ -53,6 +60,14 @@ public final class DeepSeekAdapter {
             .baseUrl(endpoint.strip())
             .requestFactory(factory)
             .build();
+    }
+
+    boolean configured() {
+        return !apiKey.isEmpty();
+    }
+
+    String model() {
+        return model;
     }
 
     public Completion complete(List<PromptMessage> messages) {
@@ -131,7 +146,7 @@ public final class DeepSeekAdapter {
             if (content == null || content.isBlank()) {
                 throw invalidResponse("DeepSeek response has no assistant content", null);
             }
-            JsonNode parsedContent = objectMapper.readTree(content);
+            JsonNode parsedContent = answerReader.readTree(content);
             if (parsedContent == null || !parsedContent.isObject()) {
                 throw invalidResponse("DeepSeek assistant content is not a JSON object", null);
             }
@@ -157,7 +172,8 @@ public final class DeepSeekAdapter {
     }
 
     private static Integer integerOrNull(JsonNode node) {
-        return node == null || node.isNull() || !node.canConvertToInt() ? null : node.intValue();
+        return node == null || !node.isIntegralNumber() || !node.canConvertToInt() || node.intValue() < 0
+            ? null : node.intValue();
     }
 
     private static String textOrNull(JsonNode node) {

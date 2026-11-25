@@ -21,6 +21,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.TimeZone;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -61,7 +62,8 @@ class M0603IT {
 
     @DynamicPropertySource
     static void databaseProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", MYSQL::jdbcUrl);
+        registry.add("spring.datasource.url", () -> MYSQL.jdbcUrl()
+            + "?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true");
         registry.add("spring.datasource.username", MYSQL::username);
         registry.add("spring.datasource.password", MYSQL::password);
     }
@@ -129,6 +131,29 @@ class M0603IT {
                 .header(HttpHeaders.AUTHORIZATION, doctorBearer()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.data.items[0].slotId").value(slotId));
+    }
+
+    @Test
+    void shanghaiJvmPreservesUtcStorageAndOverlapChecks() throws Exception {
+        TimeZone original = TimeZone.getDefault();
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone(SHANGHAI));
+            LocalDate date = futureDate(3);
+            OffsetDateTime start = atShanghai(date, 9, 0);
+            OffsetDateTime end = atShanghai(date, 10, 0);
+            MvcResult created = create(doctorBearer(), DOCTOR_ONE, date, start, end, 2, "m0603-shanghai-jvm-create")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.startAt").value(start.toInstant().toString()))
+                .andReturn();
+            long slotId = objectMapper.readTree(created.getResponse().getContentAsString()).path("data").path("slotId").asLong();
+            assertThat(jdbc.queryForObject("SELECT start_at FROM doctor_slot WHERE id=?", LocalDateTime.class, slotId))
+                .isEqualTo(LocalDateTime.ofInstant(start.toInstant(), ZoneOffset.UTC));
+            create(doctorBearer(), DOCTOR_ONE, date, start.plusMinutes(15), end, 2, "m0603-shanghai-jvm-overlap")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("SLOT_OVERLAP"));
+        } finally {
+            TimeZone.setDefault(original);
+        }
     }
 
     @Test

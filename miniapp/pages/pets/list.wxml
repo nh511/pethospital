@@ -1,0 +1,10 @@
+<view class="card">
+  <view class="title">我的宠物</view><button bindtap="create">添加宠物</button>
+  <view class="filters"><button size="mini" data-status="ACTIVE" bindtap="filter" disabled="{{busy || status === 'ACTIVE'}}">在养</button><button size="mini" data-status="ARCHIVED" bindtap="filter" disabled="{{busy || status === 'ARCHIVED'}}">已归档</button><button size="mini" data-status="ALL" bindtap="filter" disabled="{{busy || status === 'ALL'}}">全部</button></view>
+  <view wx:if="{{error}}" class="error" role="alert">{{error}}</view><button wx:if="{{error}}" bindtap="reload" disabled="{{busy}}">重试</button><button wx:if="{{error}}" bindtap="login">登录 / 账号中心</button>
+  <view wx:if="{{busy}}" class="note">正在加载…</view><view wx:elif="{{!items.length && !error}}" class="note">该分类暂无宠物</view>
+</view>
+<view wx:for="{{items}}" wx:key="id" class="card" data-id="{{item.id}}" bindtap="open" role="button" aria-label="查看{{item.name}}">
+  <view class="section-title">{{item.name}}</view><view class="note">{{item.speciesCode === 'CAT' ? '猫' : item.speciesCode === 'DOG' ? '犬' : '其他物种'}} · {{item.breed || '品种未知'}} · {{item.status === 'ARCHIVED' ? '已归档（只读）' : '在养'}}</view>
+</view>
+<view wx:if="{{items.length}}" class="card"><button bindtap="loadMore" disabled="{{busy || !hasMore}}">{{hasMore ? '加载更多' : '已显示全部'}}</button></view>

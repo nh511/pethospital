@@ -11,7 +11,9 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.sql.Timestamp;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
@@ -25,6 +27,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -37,6 +40,8 @@ public class PasswordAuthService {
     private final LoginSecurityAuditService loginSecurityAudit;
     private final LoginAttemptLimiter loginAttemptLimiter;
     private final PolicyCatalog policies;
+    private final WechatIdentityAdapter wechat;
+    private final WechatOpenIdProtector openIds;
     private final Clock clock;
     private final long accessTokenSeconds;
     private final long refreshTokenSeconds;
@@ -49,6 +54,8 @@ public class PasswordAuthService {
         LoginSecurityAuditService loginSecurityAudit,
         LoginAttemptLimiter loginAttemptLimiter,
         PolicyCatalog policies,
+        WechatIdentityAdapter wechat,
+        WechatOpenIdProtector openIds,
         Clock clock,
         @Value("${identity.auth.access-token-seconds:1800}") long accessTokenSeconds,
         @Value("${identity.auth.refresh-token-seconds:604800}") long refreshTokenSeconds
@@ -59,6 +66,8 @@ public class PasswordAuthService {
         this.loginSecurityAudit = loginSecurityAudit;
         this.loginAttemptLimiter = loginAttemptLimiter;
         this.policies = policies;
+        this.wechat = wechat;
+        this.openIds = openIds;
         this.clock = clock;
         this.accessTokenSeconds = requirePositive(accessTokenSeconds, "access-token-seconds");
         this.refreshTokenSeconds = requirePositive(refreshTokenSeconds, "refresh-token-seconds");
@@ -135,7 +144,7 @@ public class PasswordAuthService {
         UserAccount account = jdbc.query(
             """
                 SELECT id,username,password_hash,display_name,status,token_version
-                FROM sys_user WHERE username=?
+                FROM sys_user WHERE username=? FOR UPDATE
                 """,
             result -> result.next()
                 ? new UserAccount(
@@ -168,13 +177,7 @@ public class PasswordAuthService {
             throw new BusinessException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "账号已停用");
         }
 
-        List<String> roles = jdbc.queryForList("""
-            SELECT r.code
-            FROM sys_user_role ur
-            JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE'
-            WHERE ur.user_id=?
-            ORDER BY r.code
-            """, String.class, account.id());
+        List<String> roles = roles(jdbc, account.id());
         if (!clientAllowed(clientType, roles)) {
             loginAttemptLimiter.recordFailure(normalizedUsername, clientType);
             loginSecurityAudit.recordFailure(account.id(), clientType.name(), "CLIENT_NOT_ALLOWED");
@@ -206,7 +209,13 @@ public class PasswordAuthService {
         ClientType clientType,
         List<String> roles
     ) {
-        Instant now = clock.instant();
+        Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
+        return issueSession(jdbc, account, clientType, roles, now, UUID.randomUUID().toString(),
+            now.plusSeconds(refreshTokenSeconds), "AUTH_LOGIN");
+    }
+
+    private LoginResult issueSession(JdbcTemplate jdbc, UserAccount account, ClientType clientType, List<String> roles,
+        Instant now, String familyId, Instant expiresAt, String action) {
         long sessionId = IdWorker.getId();
         String refreshToken = randomToken();
         jdbc.update("""
@@ -218,8 +227,8 @@ public class PasswordAuthService {
             account.id(),
             clientType.name(),
             sha256Hex(refreshToken),
-            UUID.randomUUID().toString(),
-            Timestamp.from(now.plusSeconds(refreshTokenSeconds)),
+            familyId,
+            Timestamp.from(expiresAt),
             Timestamp.from(now),
             Timestamp.from(now),
             Timestamp.from(now)
@@ -234,7 +243,7 @@ public class PasswordAuthService {
             now,
             accessTokenSeconds
         );
-        appendLoginAudit(jdbc, account, sessionId, clientType, roles);
+        appendSessionAudit(jdbc, account.id(), sessionId, clientType, roles, action);
 
         return new LoginResult(
             accessToken.value(),
@@ -242,16 +251,144 @@ public class PasswordAuthService {
             Long.toString(sessionId),
             new UserView(Long.toString(account.id()), account.username(), account.displayName(), roles),
             refreshToken,
-            refreshTokenSeconds
+            Duration.between(now, expiresAt).toSeconds()
         );
     }
 
-    private void appendLoginAudit(
+    @Transactional(isolation = Isolation.READ_COMMITTED, noRollbackFor = RefreshReused.class)
+    public LoginResult refresh(String refreshToken, ClientType clientType) {
+        if (refreshToken == null || !refreshToken.matches("[A-Za-z0-9_-]{43}")) {
+            throw invalidRefresh();
+        }
+        JdbcTemplate jdbc = jdbc();
+        String hash = sha256Hex(refreshToken);
+        Long userId = jdbc.query("""
+            SELECT user_id FROM auth_session WHERE refresh_token_hash=? AND client_type=?
+            """, rs -> rs.next() ? rs.getLong(1) : null, hash, clientType.name());
+        if (userId == null) {
+            throw invalidRefresh();
+        }
+        UserAccount account = lockAccount(jdbc, userId);
+        RefreshSession previous = jdbc.query("""
+            SELECT id,family_id,expires_at,revoked_at,rotated_to_id FROM auth_session
+            WHERE user_id=? AND refresh_token_hash=? AND client_type=? FOR UPDATE
+            """, rs -> rs.next() ? new RefreshSession(rs.getLong("id"), rs.getString("family_id"),
+            rs.getTimestamp("expires_at").toInstant(), rs.getTimestamp("revoked_at") != null,
+            rs.getObject("rotated_to_id", Long.class)) : null, userId, hash, clientType.name());
+        Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
+        if (previous == null || !previous.expiresAt().isAfter(now)) {
+            throw invalidRefresh();
+        }
+        if (previous.rotatedToId() != null) {
+            jdbc.update("""
+                UPDATE auth_session SET revoked_at=? WHERE user_id=? AND family_id=? AND revoked_at IS NULL
+                """, Timestamp.from(now), userId, previous.familyId());
+            appendSessionAudit(jdbc, userId, previous.id(), clientType, roles(jdbc, userId), "AUTH_REFRESH_REUSE");
+            throw new RefreshReused();
+        }
+        if (previous.revoked()) {
+            throw invalidRefresh();
+        }
+        List<String> roles = roles(jdbc, userId);
+        if (!clientAllowed(clientType, roles)) {
+            throw invalidRefresh();
+        }
+        LoginResult next = issueSession(jdbc, account, clientType, roles, now, previous.familyId(),
+            previous.expiresAt(), "AUTH_REFRESH");
+        jdbc.update("UPDATE auth_session SET revoked_at=?,rotated_to_id=? WHERE id=?",
+            Timestamp.from(now), Long.parseLong(next.sessionId()), previous.id());
+        return next;
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void logout(CurrentIdentity actor) {
+        JdbcTemplate jdbc = jdbc();
+        lockAccount(jdbc, actor.userId());
+        int changed = jdbc.update("""
+            UPDATE auth_session SET revoked_at=? WHERE id=? AND user_id=? AND client_type=? AND revoked_at IS NULL
+            """, Timestamp.from(clock.instant()), actor.sessionId(), actor.userId(), actor.clientType());
+        if (changed == 1) {
+            appendSessionAudit(jdbc, actor.userId(), actor.sessionId(), ClientType.valueOf(actor.clientType()),
+                actor.roles(), "AUTH_LOGOUT");
+        }
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void changePassword(CurrentIdentity actor, AuthDtos.ChangePasswordRequest request) {
+        validatePasswordBytes(request.newPassword());
+        JdbcTemplate jdbc = jdbc();
+        UserAccount account = lockAccount(jdbc, actor.userId());
+        Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
+        Boolean sessionValid = jdbc.query("""
+            SELECT id FROM auth_session WHERE id=? AND user_id=? AND client_type=?
+              AND revoked_at IS NULL AND expires_at>? FOR UPDATE
+            """, rs -> { return rs.next(); }, actor.sessionId(), actor.userId(), actor.clientType(), Timestamp.from(now));
+        if (!Boolean.TRUE.equals(sessionValid)) {
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "请重新登录");
+        }
+        if (account.passwordHash() != null) {
+            String oldPassword = request.oldPassword();
+            if (oldPassword == null || oldPassword.getBytes(StandardCharsets.UTF_8).length > 72
+                || !passwordEncoder.matches(oldPassword, account.passwordHash())) {
+                throw new BusinessException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "原密码错误");
+            }
+        } else {
+            if (!"MINI".equals(actor.clientType()) || request.code() == null || request.code().isBlank()) {
+                throw new BusinessException(HttpStatus.BAD_REQUEST, "WECHAT_CODE_REQUIRED", "请提供新的微信登录凭证");
+            }
+            String boundHash = jdbc.queryForObject("SELECT wechat_openid_hash FROM sys_user WHERE id=?",
+                String.class, actor.userId());
+            if (boundHash == null || !boundHash.equals(openIds.hash(wechat.exchange(request.code()).openId()))) {
+                throw new BusinessException(HttpStatus.FORBIDDEN, "WECHAT_IDENTITY_MISMATCH", "微信身份与当前账号不一致");
+            }
+        }
+        jdbc.update("UPDATE sys_user SET password_hash=?,token_version=token_version+1,version=version+1 WHERE id=?",
+            passwordEncoder.encode(request.newPassword()), actor.userId());
+        jdbc.update("UPDATE auth_session SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL",
+            Timestamp.from(clock.instant()), actor.userId());
+        appendSessionAudit(jdbc, actor.userId(), actor.sessionId(), ClientType.valueOf(actor.clientType()),
+            actor.roles(), "AUTH_PASSWORD_CHANGE");
+    }
+
+    private static UserAccount lockAccount(JdbcTemplate jdbc, long userId) {
+        UserAccount account = jdbc.query("""
+            SELECT id,username,password_hash,display_name,status,token_version
+            FROM sys_user WHERE id=? FOR UPDATE
+            """, rs -> rs.next() ? new UserAccount(rs.getLong("id"), rs.getString("username"),
+            rs.getString("password_hash"), rs.getString("display_name"), rs.getString("status"),
+            rs.getInt("token_version")) : null, userId);
+        if (account == null || !"ACTIVE".equals(account.status())) {
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "请重新登录");
+        }
+        return account;
+    }
+
+    private static List<String> roles(JdbcTemplate jdbc, long userId) {
+        return jdbc.queryForList("""
+            SELECT r.code FROM sys_user_role ur JOIN sys_role r ON r.id=ur.role_id AND r.status='ACTIVE'
+            WHERE ur.user_id=? ORDER BY r.code
+            """, String.class, userId);
+    }
+
+    private static BusinessException invalidRefresh() {
+        return new BusinessException(HttpStatus.UNAUTHORIZED, "REFRESH_TOKEN_INVALID", "刷新凭证无效");
+    }
+
+    private static final class RefreshReused extends BusinessException {
+        private RefreshReused() {
+            super(HttpStatus.UNAUTHORIZED, "REFRESH_TOKEN_REUSED", "刷新凭证已被使用，请重新登录");
+        }
+    }
+
+    private record RefreshSession(long id, String familyId, Instant expiresAt, boolean revoked, Long rotatedToId) { }
+
+    private void appendSessionAudit(
         JdbcTemplate jdbc,
-        UserAccount account,
+        long userId,
         long sessionId,
         ClientType clientType,
-        List<String> roles
+        List<String> roles,
+        String action
     ) {
         String actorType = roles.contains("ADMIN") ? "ADMIN" : roles.contains("DOCTOR") ? "DOCTOR" : "USER";
         String traceId = TraceFilter.current();
@@ -261,11 +398,12 @@ public class PasswordAuthService {
         jdbc.update("""
             INSERT INTO audit_log(
                 id,actor_user_id,actor_type,action,resource_type,resource_id,after_json,trace_id,result
-            ) VALUES (?,?,?,'AUTH_LOGIN','AUTH_SESSION',?,JSON_OBJECT('clientType',?,'roles',?),?,'SUCCESS')
+            ) VALUES (?,?,?,?,'AUTH_SESSION',?,JSON_OBJECT('clientType',?,'roles',?),?,'SUCCESS')
             """,
             IdWorker.getId(),
-            account.id(),
+            userId,
             actorType,
+            action,
             sessionId,
             clientType.name(),
             String.join(",", roles),
@@ -302,7 +440,7 @@ public class PasswordAuthService {
         }
     }
 
-    private static String randomToken() {
+    static String randomToken() {
         byte[] bytes = new byte[32];
         SECURE_RANDOM.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);

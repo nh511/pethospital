@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createWechatGateway, type WechatApi } from "../platform/wechat";
+import { createWechatGateway, type WechatApi, type RequestOptions } from "../platform/wechat";
 
 describe("微信API替身", () => {
   it("只把临时code交给调用方，不持有AppSecret", async () => {
@@ -29,13 +29,7 @@ describe("微信API替身", () => {
 
   it("请求替身保留方法、数据和响应状态", async () => {
     let requestCount = 0;
-    const request: WechatApi["request"] = <T>(options: {
-      url: string;
-      method: "GET" | "POST";
-      data?: unknown;
-      success(result: { statusCode: number; data: T }): void;
-      fail(error: unknown): void;
-    }) => {
+    const request: WechatApi["request"] = <T>(options: RequestOptions<T>) => {
       requestCount += 1;
       options.success({
         statusCode: 200,

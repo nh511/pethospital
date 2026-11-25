@@ -1,5 +1,8 @@
 package com.pethospital.identity;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -52,7 +55,7 @@ public final class AdminUserDtos {
         List<AdminUserView> items,
         int page,
         int pageSize,
-        long total
+        @JsonSerialize(using = NumericLongSerializer.class) long total
     ) {
         public AdminUserPage {
             items = List.copyOf(items);

@@ -1,5 +1,8 @@
 package com.pethospital.doctor;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -62,7 +65,7 @@ public final class DoctorDtos {
     ) {
     }
 
-    public record DoctorProfilePage(List<DoctorProfileView> items, int page, int pageSize, long total) {
+    public record DoctorProfilePage(List<DoctorProfileView> items, int page, int pageSize, @JsonSerialize(using = NumericLongSerializer.class) long total) {
         public DoctorProfilePage {
             items = List.copyOf(items);
         }
@@ -85,7 +88,7 @@ public final class DoctorDtos {
     ) {
     }
 
-    public record PublicDoctorPage(List<PublicDoctorSummary> items, int page, int pageSize, long total) {
+    public record PublicDoctorPage(List<PublicDoctorSummary> items, int page, int pageSize, @JsonSerialize(using = NumericLongSerializer.class) long total) {
         public PublicDoctorPage {
             items = List.copyOf(items);
         }

@@ -23,7 +23,6 @@ import com.pethospital.shared.AuditService;
 import com.pethospital.shared.IdempotencyService;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -103,7 +102,7 @@ public class DoctorSlotService {
               AND status='OPEN' AND occupied_count < capacity AND start_at > ?
             ORDER BY start_at,id
             """, (result, row) -> publicView(result),
-            doctorId, fromDate, toDate, utcTimestamp(clock.instant()));
+            doctorId, fromDate, toDate, utcDateTime(clock.instant()));
         return new PublicSlotList(items);
     }
 
@@ -198,7 +197,7 @@ public class DoctorSlotService {
         Integer overlaps = jdbc.queryForObject("""
             SELECT COUNT(*) FROM doctor_slot
             WHERE doctor_id=? AND start_at < ? AND end_at > ?
-            """, Integer.class, doctor.id(), utcTimestamp(end), utcTimestamp(start));
+            """, Integer.class, doctor.id(), utcDateTime(end), utcDateTime(start));
         if (overlaps != null && overlaps > 0) {
             throw new BusinessException(HttpStatus.CONFLICT, "SLOT_OVERLAP", "该医生已有重叠时段");
         }
@@ -207,7 +206,7 @@ public class DoctorSlotService {
             INSERT INTO doctor_slot(
                 id,doctor_id,slot_date,start_at,end_at,capacity,occupied_count,status,version
             ) VALUES (?,?,?,?,?,?,0,'OPEN',0)
-            """, slotId, doctor.id(), request.date(), utcTimestamp(start), utcTimestamp(end), request.capacity());
+            """, slotId, doctor.id(), request.date(), utcDateTime(start), utcDateTime(end), request.capacity());
         StaffSlotView view = find(jdbc, slotId);
         return new IdempotentResult<>(
             view,
@@ -462,8 +461,8 @@ public class DoctorSlotService {
         }
     }
 
-    private static Timestamp utcTimestamp(Instant instant) {
-        return Timestamp.valueOf(LocalDateTime.ofInstant(instant, ZoneOffset.UTC));
+    private static LocalDateTime utcDateTime(Instant instant) {
+        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 
     private static Instant utcInstant(ResultSet result, String column) throws SQLException {

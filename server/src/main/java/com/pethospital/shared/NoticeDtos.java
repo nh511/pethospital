@@ -1,5 +1,8 @@
 package com.pethospital.shared;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
 import java.util.List;
 
 public final class NoticeDtos {
@@ -43,7 +46,7 @@ public final class NoticeDtos {
         List<NoticeView> items,
         int page,
         int pageSize,
-        long total
+        @JsonSerialize(using = NumericLongSerializer.class) long total
     ) {
         public NoticePage {
             items = List.copyOf(items);

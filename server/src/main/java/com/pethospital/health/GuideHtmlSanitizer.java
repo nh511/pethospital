@@ -24,7 +24,7 @@ public final class GuideHtmlSanitizer {
         "(?is)<\\s*(script|style|iframe|object|embed|svg|math|template|form)\\b[^>]*>.*?<\\s*/\\s*\\1\\s*>"
     );
     private static final Pattern LINK_ATTRIBUTES = Pattern.compile(
-        "(?is)^href\\s*=\\s*(['\"])(.*?)\\1\\s*$"
+        "(?is)^href\\s*=\\s*(['\"])(.*?)\\1(?:\\s+rel=\"noopener noreferrer\")?\\s*$"
     );
 
     public String sanitize(String html) {
@@ -43,7 +43,7 @@ public final class GuideHtmlSanitizer {
         int cursor = 0;
         int safeAnchorDepth = 0;
         while (tags.find()) {
-            safe.append(HtmlUtils.htmlEscape(cleaned.substring(cursor, tags.start())));
+            appendText(safe, cleaned.substring(cursor, tags.start()));
             String closing = tags.group(1);
             String name = tags.group(2).toLowerCase();
             String attributes = tags.group(3).strip();
@@ -63,8 +63,12 @@ public final class GuideHtmlSanitizer {
             }
             cursor = tags.end();
         }
-        safe.append(HtmlUtils.htmlEscape(cleaned.substring(cursor)));
+        appendText(safe, cleaned.substring(cursor));
         return safe.toString().strip();
+    }
+
+    private static void appendText(StringBuilder safe, String text) {
+        safe.append(HtmlUtils.htmlEscape(HtmlUtils.htmlUnescape(text)));
     }
 
     private static boolean appendLink(StringBuilder safe, String attributes) {
@@ -73,7 +77,7 @@ public final class GuideHtmlSanitizer {
             return false;
         }
         try {
-            URI uri = URI.create(matcher.group(2).strip());
+            URI uri = URI.create(HtmlUtils.htmlUnescape(matcher.group(2)).strip());
             if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) {
                 return false;
             }

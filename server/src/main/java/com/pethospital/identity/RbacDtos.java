@@ -1,5 +1,8 @@
 package com.pethospital.identity;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -31,7 +34,7 @@ public final class RbacDtos {
     public record RoleView(long id, String code, String name, String status, int version) {
     }
 
-    public record RolePage(List<RoleView> items, int page, int pageSize, long total) {
+    public record RolePage(List<RoleView> items, int page, int pageSize, @JsonSerialize(using = NumericLongSerializer.class) long total) {
         public RolePage {
             items = List.copyOf(items);
         }

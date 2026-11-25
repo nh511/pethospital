@@ -6,8 +6,16 @@ param(
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path $PSScriptRoot -Parent
 $java=Join-Path $JavaHome 'bin\java.exe'
-$description=(& $java -version 2>&1 | Out-String)
-if($description -notmatch 'version "21[.]'){throw 'A Java21 runtime is required'}
+if(-not (Test-Path -LiteralPath $java -PathType Leaf)){throw 'java.exe was not found under JavaHome'}
+try {
+ # Windows PowerShell 5.1 treats redirected native stderr as PowerShell errors.
+ $ErrorActionPreference='Continue'
+ $description=(& $java -version 2>&1 | Out-String)
+ $javaExitCode=$LASTEXITCODE
+} finally {
+ $ErrorActionPreference='Stop'
+}
+if($javaExitCode -ne 0 -or $description -notmatch 'version "21[.]'){throw 'A Java21 runtime is required'}
 $previousJava=$env:JAVA_HOME
 $previousPath=$env:PATH
 $previousDotEnv=@{}

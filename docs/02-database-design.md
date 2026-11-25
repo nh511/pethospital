@@ -238,7 +238,7 @@ IX(user_message_id,generation_no)、IX(final_risk_level,created_at)。仅 create
 
 `title VARCHAR(255) N`、`species_code VARCHAR(32) N`、`category_code VARCHAR(64) N`、`tags_json JSON Y`、`status VARCHAR(16) N/DRAFT`（DRAFT/PUBLISHED/OFFLINE）、`active_version_id BIGINT Y → knowledge_version`、`creator_user_id BIGINT N`、`version INT N/0`。
 
-IX(status,species_code,category_code)。这是发布入口，不把最大 version_no 当成已发布版本。曾发布过的文档禁止直接修改 species_code/category_code；重新分类需要新建文档并重新审核索引，避免已存向量过滤标签与 MySQL 不一致。
+IX(status,species_code,category_code)。发布以 active_version_id 为准。文档建立索引任务后锁定 species_code/category_code，保证重试和租约接管写入同一点时使用一致的过滤标签。重新分类需要新建文档并重新审核索引。
 
 ### 7.2 knowledge_version 知识版本
 

@@ -1,7 +1,11 @@
 package com.pethospital.identity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectReader;
 import com.pethospital.shared.BusinessException;
+import java.io.IOException;
 import java.net.URI;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -47,12 +51,14 @@ public class WechatIdentityConfiguration {
     WechatIdentityAdapter realWechatIdentityAdapter(
         @Value("${identity.wechat.app-id:}") String appId,
         @Value("${identity.wechat.app-secret:}") String appSecret,
-        @Value("${identity.wechat.endpoint:https://api.weixin.qq.com/sns/jscode2session}") String endpoint
+        @Value("${identity.wechat.endpoint:https://api.weixin.qq.com/sns/jscode2session}") String endpoint,
+        ObjectMapper objectMapper
     ) {
         return new RealWechatIdentityAdapter(
             requireConfigured(appId, "identity.wechat.app-id"),
             requireConfigured(appSecret, "identity.wechat.app-secret"),
-            requireConfigured(endpoint, "identity.wechat.endpoint")
+            requireConfigured(endpoint, "identity.wechat.endpoint"),
+            objectMapper
         );
     }
 
@@ -60,12 +66,14 @@ public class WechatIdentityConfiguration {
         private final String appId;
         private final String appSecret;
         private final String endpoint;
+        private final ObjectReader sessionReader;
         private final RestClient client = RestClient.create();
 
-        RealWechatIdentityAdapter(String appId, String appSecret, String endpoint) {
+        RealWechatIdentityAdapter(String appId, String appSecret, String endpoint, ObjectMapper objectMapper) {
             this.appId = appId;
             this.appSecret = appSecret;
             this.endpoint = endpoint;
+            this.sessionReader = objectMapper.readerFor(WechatSessionResponse.class);
         }
 
         @Override
@@ -83,14 +91,16 @@ public class WechatIdentityConfiguration {
                 .encode()
                 .toUri();
             try {
-                WechatSessionResponse response = client.get().uri(uri).retrieve().body(WechatSessionResponse.class);
-                if (response == null || response.errCode() != null || response.openId() == null) {
+                // WeChat also serves JSON with Content-Type: text/plain.
+                byte[] body = client.get().uri(uri).retrieve().body(byte[].class);
+                WechatSessionResponse response = body == null ? null : sessionReader.readValue(body);
+                if (response == null || (response.errCode() != null && response.errCode() != 0) || response.openId() == null) {
                     throw invalidCode();
                 }
                 return new WechatIdentity(response.openId());
             } catch (BusinessException exception) {
                 throw exception;
-            } catch (RestClientException | IllegalArgumentException exception) {
+            } catch (RestClientException | IOException | IllegalArgumentException exception) {
                 throw new BusinessException(
                     HttpStatus.BAD_GATEWAY,
                     "WECHAT_SERVICE_UNAVAILABLE",
@@ -100,6 +110,7 @@ public class WechatIdentityConfiguration {
         }
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     private record WechatSessionResponse(
         @JsonProperty("openid") String openId,
         @JsonProperty("errcode") Integer errCode

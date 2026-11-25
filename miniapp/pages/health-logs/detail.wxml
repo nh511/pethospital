@@ -1,0 +1,16 @@
+<view class="card"><view class="title">{{petName}} · {{log ? '健康日志' : '新增日志'}}</view><view class="note">来源：主人自述，供医生参考</view><view wx:if="{{archived && petName}}" class="note">已归档宠物的历史日志只读</view><view wx:if="{{busy}}" class="note">正在处理…</view><view wx:if="{{error}}" class="error" role="alert">{{error}}</view><view wx:if="{{message}}" class="success" role="status">{{message}}</view><button bindtap="reload" disabled="{{busy}}">{{stale ? '重新加载最新日志' : '刷新日志'}}</button></view>
+<view class="card">
+  <view class="section-title">观察时间（上海时间 UTC+8）</view><picker mode="date" data-field="date" value="{{form.date}}" bindchange="input" disabled="{{busy || stale || archived}}"><view class="choice">{{form.date}}</view></picker><picker mode="time" data-field="time" value="{{form.time}}" bindchange="input" disabled="{{busy || stale || archived}}"><view class="choice">{{form.time}}</view></picker>
+  <label class="field">体重（kg，可选）<input type="digit" data-field="weight" value="{{form.weight}}" bindinput="input" maxlength="7" placeholder="例如 4.2" disabled="{{busy || stale || archived}}"/></label>
+  <view class="field">饮食观察<textarea data-field="dietNote" value="{{form.dietNote}}" bindinput="input" maxlength="10000" auto-height disabled="{{busy || stale || archived}}"/></view>
+  <view class="field">排便观察<textarea data-field="stoolNote" value="{{form.stoolNote}}" bindinput="input" maxlength="10000" auto-height disabled="{{busy || stale || archived}}"/></view>
+  <view class="field">活动观察<textarea data-field="activityNote" value="{{form.activityNote}}" bindinput="input" maxlength="10000" auto-height disabled="{{busy || stale || archived}}"/></view>
+  <view class="field">症状自述<textarea data-field="symptomNote" value="{{form.symptomNote}}" bindinput="input" maxlength="10000" auto-height disabled="{{busy || stale || archived}}"/></view>
+  <view class="note">体重或四项观察至少填写一项。附件不代替健康观察，不在此填写医生诊断。</view>
+</view>
+<view class="card">
+  <view class="section-title">附件（{{attachments.length}}/20）</view><view class="note">支持图片和 PDF。移除只修改本日志的附件列表，已被病历引用的历史文件继续保留。</view>
+  <view wx:for="{{attachments}}" wx:key="id" class="attachment"><view>{{item.name}}</view><button size="mini" data-id="{{item.id}}" bindtap="preview" disabled="{{busy}}">预览</button><button wx:if="{{!archived}}" size="mini" data-id="{{item.id}}" bindtap="remove" disabled="{{busy || stale}}">移除</button></view>
+  <block wx:if="{{!archived}}"><button bindtap="chooseImage" disabled="{{busy || stale || attachments.length >= 20}}">添加图片</button><button bindtap="chooseFile" disabled="{{busy || stale || attachments.length >= 20}}">从微信选择 PDF / 图片</button><progress wx:if="{{uploadProgress !== null}}" percent="{{uploadProgress}}" show-info/><view wx:if="{{filePending}}" class="error">有文件尚未上传成功</view><button wx:if="{{filePending}}" bindtap="discardPending" disabled="{{busy}}">放弃本次未成功文件</button></block>
+</view>
+<view wx:if="{{!archived}}" class="card"><button type="primary" bindtap="save" disabled="{{busy || stale || filePending}}">保存主人健康日志</button></view>

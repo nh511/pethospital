@@ -1,5 +1,8 @@
 package com.pethospital.pet;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
 import com.pethospital.pet.PetDtos.OwnerReported;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -62,7 +65,7 @@ public final class AdminPetDtos {
     ) {
     }
 
-    public record AdminPetPage(List<AdminPetSummary> items, int page, int pageSize, long total) {
+    public record AdminPetPage(List<AdminPetSummary> items, int page, int pageSize, @JsonSerialize(using = NumericLongSerializer.class) long total) {
         public AdminPetPage {
             items = List.copyOf(items);
         }

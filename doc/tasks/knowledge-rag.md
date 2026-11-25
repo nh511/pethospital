@@ -1,6 +1,6 @@
 # M11 知识库、Embedding 与向量检索
 
-更新：2026-11-10。知识文档、医生审核、本地 Embedding 和分块已验收，任务 4/10。
+更新：2026-11-10。小任务 10/10 已验收，模块级前置仍待满足。
 
 ## 输入与边界
 
@@ -63,69 +63,69 @@ Embedding 服务只有内部推理/tokenize职责，Java负责审核、索引任
 
 ### M11-05
 
-- [ ] M11-05 实现Qdrant集合和适配器
+- [x] M11-05 实现Qdrant集合和适配器
 
   - 前置任务：[M01-03](foundation.md#m01-03)、[M11-03](knowledge-rag.md#m11-03)。
   - 本次范围：建立512维Cosine集合；pointId由chunkId/profile确定性UUID，payload含species/version/doc/chunk/profile；建立过滤索引。
   - 交付产物：VectorStoreAdapter及真实Qdrant IT。
   - 验收条件：同point upsert不重复；跨profile/物种过滤正确；错误维度明确失败；API Key保护。
   - 验证方法：`.\server\mvnw.cmd -f server/pom.xml -Pit "-Dit.test=M1105IT" verify`；本任务建立同名真实断言用例，需隔离MySQL；纯规则用例可同时运行单元测试。
-  - 证据：实施时填写实际改动文件、执行命令/结果；推荐 `doc/evidence/M11-05.md`。目前无实现证据。
+  - 证据 [M11-05验收记录](../evidence/M11-05.md)。普通58/58、真实Qdrant M1105IT 4/4、真实MySQL与Qdrant联合20/20。
 
 ### M11-06
 
-- [ ] M11-06 实现持久索引任务
+- [x] M11-06 实现持久索引任务
 
   - 前置任务：[M11-04](knowledge-rag.md#m11-04)、[M11-05](knowledge-rag.md#m11-05)。
   - 本次范围：index-jobs POST/GET、数据库领取/lease/token、分块→批量embedding→Qdrant upsert；完整核验后READY。；在Java侧保存不可变knowledge_chunk，不由Python越权写业务MySQL。
   - 交付产物：索引worker与任务接口。
   - 验收条件：失败一批不得READY；重复key/并发只一活跃job；崩溃恢复不会覆盖新worker；Embedding调用记元数据。
   - 验证方法：`.\server\mvnw.cmd -f server/pom.xml -Pit "-Dit.test=M1106IT" verify`；本任务建立同名真实断言用例，需隔离MySQL；纯规则用例可同时运行单元测试。
-  - 证据：实施时填写实际改动文件、执行命令/结果；推荐 `doc/evidence/M11-06.md`。目前无实现证据。
+  - 证据 [M11-06验收记录](../evidence/M11-06.md)。普通58/58、真实MySQL与BGE及Qdrant M1106IT 4/4、五类联合19/19。
 
 ### M11-07
 
-- [ ] M11-07 实现知识发布及下架
+- [x] M11-07 实现知识发布及下架
 
   - 前置任务：[M11-06](knowledge-rag.md#m11-06)。
   - 本次范围：document publish/offline，READY且APPROVED才能切activeVersion；MySQL作为可见性权威。
   - 交付产物：知识发布接口。
   - 验收条件：未READY拒绝；故障下旧版仍在；下架即使向量残留也不参与新检索；旧chunk不删。
   - 验证方法：`.\server\mvnw.cmd -f server/pom.xml -Pit "-Dit.test=M1107IT" verify`；本任务建立同名真实断言用例，需隔离MySQL；纯规则用例可同时运行单元测试。
-  - 证据：实施时填写实际改动文件、执行命令/结果；推荐 `doc/evidence/M11-07.md`。目前无实现证据。
+  - 证据：[M11-07 验收记录](../evidence/M11-07.md)。真实 MySQL 与 Qdrant 3/3，五类联合 19/19。
 
 ### M11-08
 
-- [ ] M11-08 实现检索预览与生成检索器
+- [x] M11-08 实现检索预览与生成检索器
 
   - 前置任务：[M11-07](knowledge-rag.md#m11-07)。
   - 本次范围：search-preview及共享retrieve，初始候选20补足Top5，species COMMON/profile过滤后回MySQL验证当前发布指针；分数门槛由样例校准。
   - 交付产物：RagRetriever、preview端点及候选DTO。
   - 验收条件：下架、非当前版本、未批准、维度错均剔除；不足明确返回资料不足；禁止将相似度称医学准确率。
   - 验证方法：`.\server\mvnw.cmd -f server/pom.xml -Pit "-Dit.test=M1108IT" verify`；本任务建立同名真实断言用例，需隔离MySQL；纯规则用例可同时运行单元测试。
-  - 证据：实施时填写实际改动文件、执行命令/结果；推荐 `doc/evidence/M11-08.md`。目前无实现证据。
+  - 证据：[M11-08 验收记录](../evidence/M11-08.md)。真实 MySQL、BGE 与 Qdrant 独立 3/3，五类联合 18/18。
 
 ### M11-09
 
-- [ ] M11-09 建立RAG离线效果评估集
+- [x] M11-09 建立RAG离线效果评估集
 
   - 前置任务：[M11-08](knowledge-rag.md#m11-08)。
   - 本次范围：准备经来源标注的猫犬护理演示资料和至少20个问答，标相关chunk；计算Recall@5和错物种/未发布泄漏数，不外呼LLM。
   - 交付产物：doc/evidence/rag-evaluation.md和可重复脚本。
   - 验收条件：真实BGE+Qdrant跑出数据；门槛/召回未达预定目标如Recall@5≥0.8则继续调优；泄漏数必须0；不是临床效果声明。
   - 验证方法：`.\server\mvnw.cmd -f server/pom.xml -Pit "-Dit.test=M1109IT" verify`；本任务建立同名真实断言用例，需隔离MySQL；纯规则用例可同时运行单元测试。
-  - 证据：实施时填写实际改动文件、执行命令/结果；推荐 `doc/evidence/M11-09.md`。目前无实现证据。
+  - 证据：[RAG 离线评估](../evidence/rag-evaluation.md)。真实 BGE 与 Qdrant Recall@5 22/22，错物种和未发布片段均为 0。
 
 ### M11-10
 
-- [ ] M11-10 验证真实向量链路与恢复
+- [x] M11-10 验证真实向量链路与恢复
 
   - 前置任务：[M11-09](knowledge-rag.md#m11-09)。
   - 本次范围：覆盖模型缓存缺失、服务断开、模型profile切换、任务部分失败后重跑；记录真实模型revision和镜像digest。
   - 交付产物：RagIntegrationIT与真实服务验收证据。
   - 验收条件：停掉网络后缓存模型仍可推理；重跑无重复point；旧引用可追溯；不能以mock向量冒充模块通过。
   - 验证方法：`.\server\mvnw.cmd -f server/pom.xml -Pit "-Dit.test=M1110IT" verify`；本任务建立同名真实断言用例，需隔离MySQL；纯规则用例可同时运行单元测试。
-  - 证据：实施时填写实际改动文件、执行命令/结果；推荐 `doc/evidence/M11-10.md`。目前无实现证据。
+  - 证据：[M11-10 验收记录](../evidence/M11-10.md)。真实独立 2/2、六类联合 17/17，覆盖禁网推理、旧 profile 切换、故障重试和旧引用。
 
 ## API责任清单
 

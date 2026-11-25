@@ -5,14 +5,21 @@ import com.pethospital.knowledge.KnowledgeDtos.CreateVersion;
 import com.pethospital.knowledge.KnowledgeDtos.CreatedDocument;
 import com.pethospital.knowledge.KnowledgeDtos.CreatedVersion;
 import com.pethospital.knowledge.KnowledgeDtos.DocumentView;
+import com.pethospital.knowledge.KnowledgeDtos.OfflineDocument;
 import com.pethospital.knowledge.KnowledgeDtos.Page;
 import com.pethospital.knowledge.KnowledgeDtos.PatchDocument;
 import com.pethospital.knowledge.KnowledgeDtos.PatchVersion;
+import com.pethospital.knowledge.KnowledgeDtos.PublicationReceipt;
+import com.pethospital.knowledge.KnowledgeDtos.PublishDocument;
 import com.pethospital.knowledge.KnowledgeDtos.ReviewReceipt;
 import com.pethospital.knowledge.KnowledgeDtos.ReviewVersion;
+import com.pethospital.knowledge.KnowledgeDtos.SearchPreview;
 import com.pethospital.knowledge.KnowledgeDtos.SubmitReview;
 import com.pethospital.knowledge.KnowledgeDtos.VersionDetail;
 import com.pethospital.knowledge.KnowledgeDtos.VersionSummary;
+import com.pethospital.knowledge.KnowledgeIndexDtos.CreateRequest;
+import com.pethospital.knowledge.KnowledgeIndexDtos.JobView;
+import com.pethospital.knowledge.KnowledgeIndexDtos.Receipt;
 import com.pethospital.shared.ApiResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -39,9 +46,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class KnowledgeController {
     static final String BASE = "/api/v1/staff/knowledge";
     private final KnowledgeService knowledge;
+    private final KnowledgeIndexService indexes;
+    private final RagRetriever retriever;
 
-    public KnowledgeController(KnowledgeService knowledge) {
+    public KnowledgeController(KnowledgeService knowledge, KnowledgeIndexService indexes, RagRetriever retriever) {
         this.knowledge = knowledge;
+        this.indexes = indexes;
+        this.retriever = retriever;
     }
 
     @GetMapping("/documents")
@@ -118,6 +129,48 @@ public class KnowledgeController {
         @Valid @RequestBody ReviewVersion request
     ) {
         return respond(HttpStatus.OK, knowledge.review(knowledgeVersionId, request, key));
+    }
+
+    @PostMapping("/versions/{knowledgeVersionId}/index-jobs")
+    ResponseEntity<ApiResponse<Receipt>> createIndex(
+        @PathVariable @Positive long knowledgeVersionId,
+        @RequestHeader("Idempotency-Key") @Size(min = 16, max = 64) String key,
+        @Valid @RequestBody CreateRequest request
+    ) {
+        return respond(HttpStatus.ACCEPTED, indexes.create(knowledgeVersionId, request, key));
+    }
+
+    @GetMapping("/index-jobs/{jobId}")
+    ResponseEntity<ApiResponse<JobView>> index(@PathVariable @Positive long jobId) {
+        return respond(HttpStatus.OK, indexes.get(jobId));
+    }
+
+    @PostMapping("/documents/{documentId}/publish")
+    ResponseEntity<ApiResponse<PublicationReceipt>> publish(
+        @PathVariable @Positive long documentId,
+        @RequestHeader("Idempotency-Key") @Size(min = 16, max = 64) String key,
+        @Valid @RequestBody PublishDocument request
+    ) {
+        return respond(HttpStatus.OK, knowledge.publish(documentId, request, key));
+    }
+
+    @PostMapping("/documents/{documentId}/offline")
+    ResponseEntity<ApiResponse<PublicationReceipt>> offline(
+        @PathVariable @Positive long documentId,
+        @RequestHeader("Idempotency-Key") @Size(min = 16, max = 64) String key,
+        @Valid @RequestBody OfflineDocument request
+    ) {
+        return respond(HttpStatus.OK, knowledge.offline(documentId, request, key));
+    }
+
+    @PostMapping("/search-preview")
+    ResponseEntity<ApiResponse<RagRetriever.Retrieval>> preview(
+        @RequestHeader("Idempotency-Key") @Size(min = 16, max = 64) String key,
+        @Valid @RequestBody SearchPreview request
+    ) {
+        knowledge.requireReader();
+        int topK = request.topK() == null ? RagRetriever.DEFAULT_TOP_K : request.topK();
+        return respond(HttpStatus.OK, retriever.retrieve(request.query(), request.speciesCode(), topK));
     }
 
     private static <T> ResponseEntity<ApiResponse<T>> respond(HttpStatus status, T data) {

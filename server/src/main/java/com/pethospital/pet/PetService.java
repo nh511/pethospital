@@ -305,6 +305,12 @@ public class PetService {
         return new ClinicalSummary(pets.latestWeight(petId), submittedHistory(pets.latestSubmittedClinical(petId)));
     }
 
+    @Transactional(readOnly = true)
+    public ClinicalSummary clinicalSummaryForOwner(long petId, long ownerId) {
+        ownedRow(petId, ownerId, false);
+        return clinicalSummary(petId);
+    }
+
     private SubmittedHistory submittedHistory(PetMapper.SubmittedClinicalRow row) {
         if (row == null) {
             return null;

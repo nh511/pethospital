@@ -1,0 +1,1 @@
+.section-title{font-size:32rpx;font-weight:600}.choice,input{border:1rpx solid #c6d3ce;padding:20rpx;border-radius:12rpx;margin-top:20rpx;font-size:28rpx}.error{color:#a22929;line-height:1.8;margin-top:20rpx}button{font-size:28rpx;margin-top:20rpx}

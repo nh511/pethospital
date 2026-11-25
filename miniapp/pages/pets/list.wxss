@@ -1,0 +1,1 @@
+.filters{display:flex;gap:16rpx;margin-top:24rpx}.section-title{font-size:34rpx;font-weight:600}.error{color:#a22929;margin-top:24rpx;line-height:1.8}button{margin-top:20rpx;font-size:28rpx}

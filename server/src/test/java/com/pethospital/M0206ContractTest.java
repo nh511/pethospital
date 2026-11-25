@@ -33,6 +33,9 @@ class M0206ContractTest {
         "POST /auth/user/login",
         "POST /auth/wechat/login",
         "POST /auth/web/login",
+        "POST /auth/refresh",
+        "POST /auth/logout",
+        "POST /me/change-password",
         "GET /me",
         "PATCH /me",
         "GET /me/menus",
@@ -150,6 +153,31 @@ class M0206ContractTest {
         "PATCH /staff/knowledge/versions/{knowledgeVersionId}",
         "POST /staff/knowledge/versions/{knowledgeVersionId}/submit-review",
         "POST /staff/knowledge/versions/{knowledgeVersionId}/review",
+        "POST /staff/knowledge/versions/{knowledgeVersionId}/index-jobs",
+        "GET /staff/knowledge/index-jobs/{jobId}",
+        "POST /staff/knowledge/documents/{documentId}/publish",
+        "POST /staff/knowledge/documents/{documentId}/offline",
+        "POST /staff/knowledge/search-preview",
+        "GET /ai/sessions",
+        "POST /ai/sessions",
+        "GET /ai/sessions/{sessionId}",
+        "POST /ai/sessions/{sessionId}/close",
+        "POST /ai/sessions/{sessionId}/messages",
+        "GET /ai/sessions/{sessionId}/messages",
+        "GET /ai/messages/{messageId}",
+        "GET /ai/messages/{messageId}/references",
+        "POST /ai/messages/{messageId}/retry",
+        "GET /staff/appointments/{appointmentId}/ai-session",
+        "GET /admin/ai/sessions",
+        "GET /admin/ai/sessions/{sessionId}",
+        "GET /admin/reports/overview",
+        "GET /admin/reports/appointments",
+        "GET /admin/reports/doctors",
+        "GET /admin/reports/ai",
+        "GET /admin/reports/model-usage",
+        "GET /admin/reports/pets",
+        "GET /admin/reports/content",
+        "GET /staff/reports/workload",
         "POST /staff/triage-rules",
         "GET /staff/triage-rules/{ruleId}",
         "PATCH /staff/triage-rules/{ruleId}",
@@ -174,6 +202,16 @@ class M0206ContractTest {
         Set<String> operations = operations(frozen.path("paths"), "");
         assertThat(operations).hasSize(158);
         assertThat(operations).contains("GET /hospital");
+        var hospital = frozen.path("components").path("schemas").path("HospitalView").path("properties");
+        assertThat(hospital.path("latitude").path("nullable").asBoolean()).isTrue();
+        assertThat(hospital.path("longitude").path("minimum").asDouble()).isEqualTo(-180);
+        assertThat(hospital.path("mapCoordinateSystem").path("enum").get(0).asText()).isEqualTo("GCJ02");
+        for (String key : Set.of("PATCH /me", "PATCH /pets/{petId}", "PATCH /pets/{petId}/health-logs/{logId}")) {
+            var transport = operation(frozen, key).path("x-mini-transport");
+            assertThat(transport.path("method").asText()).isEqualTo("POST");
+            assertThat(transport.path("header").path("X-HTTP-Method-Override").asText()).isEqualTo("PATCH");
+        }
+        assertThat(operation(frozen, "PATCH /admin/users/{userId}").has("x-mini-transport")).isFalse();
 
         long implemented = operations.stream()
             .filter(key -> operation(frozen, key).path("x-implementation-status").asText().equals("IMPLEMENTED"))
@@ -184,6 +222,10 @@ class M0206ContractTest {
         assertThat(operation(frozen, "POST /auth/wechat/login").path("x-owner-task").asText()).isEqualTo("M03-02");
         assertThat(operation(frozen, "POST /auth/wechat/login").path("x-request-schema").asText())
             .isEqualTo("WechatLoginInput");
+        assertThat(operation(frozen, "POST /auth/refresh").path("requestBody").path("required").asBoolean()).isFalse();
+        assertThat(operation(frozen, "POST /auth/logout").path("x-response-schema").asText()).isEqualTo("AuthLogoutResponse");
+        assertThat(operation(frozen, "POST /me/change-password").path("x-request-schema").asText())
+            .isEqualTo("AuthChangePasswordInput");
         assertThat(operation(frozen, "GET /me").path("x-owner-task").asText()).isEqualTo("M03-05");
         assertThat(operation(frozen, "GET /me/menus").path("x-audience").asText()).isEqualTo("WEB");
         assertThat(operation(frozen, "POST /admin/users").path("x-owner-task").asText()).isEqualTo("M03-06");
@@ -367,6 +409,48 @@ class M0206ContractTest {
             .isEqualTo("KnowledgeReviewInput");
         assertThat(operation(frozen, "POST /staff/knowledge/versions/{knowledgeVersionId}/submit-review").path("x-response-schema").asText())
             .isEqualTo("KnowledgeReviewResponse");
+        assertThat(operation(frozen, "POST /staff/knowledge/versions/{knowledgeVersionId}/index-jobs").path("x-request-schema").asText())
+            .isEqualTo("KnowledgeIndexInput");
+        assertThat(operation(frozen, "GET /staff/knowledge/index-jobs/{jobId}").path("x-response-schema").asText())
+            .isEqualTo("KnowledgeIndexJobResponse");
+        assertThat(operation(frozen, "POST /staff/knowledge/documents/{documentId}/publish").path("x-request-schema").asText())
+            .isEqualTo("KnowledgePublishInput");
+        assertThat(operation(frozen, "POST /staff/knowledge/documents/{documentId}/offline").path("x-request-schema").asText())
+            .isEqualTo("KnowledgeOfflineInput");
+        assertThat(operation(frozen, "POST /staff/knowledge/documents/{documentId}/offline").path("x-response-schema").asText())
+            .isEqualTo("KnowledgePublicationResponse");
+        assertThat(operation(frozen, "POST /staff/knowledge/search-preview").path("x-request-schema").asText())
+            .isEqualTo("KnowledgeSearchInput");
+        assertThat(operation(frozen, "POST /staff/knowledge/search-preview").path("x-response-schema").asText())
+            .isEqualTo("KnowledgeSearchResponse");
+        assertThat(operation(frozen, "POST /ai/sessions").path("x-request-schema").asText()).isEqualTo("AiSessionCreateInput");
+        assertThat(operation(frozen, "GET /ai/sessions").path("x-response-schema").asText()).isEqualTo("AiSessionPageResponse");
+        assertThat(operation(frozen, "POST /ai/sessions/{sessionId}/close").path("x-response-schema").asText())
+            .isEqualTo("AiSessionResponse");
+        assertThat(operation(frozen, "GET /ai/sessions/{sessionId}/messages").path("x-response-schema").asText())
+            .isEqualTo("AiMessagePageResponse");
+        assertThat(operation(frozen, "GET /ai/messages/{messageId}").path("x-response-schema").asText())
+            .isEqualTo("AiMessageDetailResponse");
+        assertThat(operation(frozen, "GET /ai/messages/{messageId}/references").path("x-response-schema").asText())
+            .isEqualTo("AiMessageReferencesResponse");
+        assertThat(operation(frozen, "POST /ai/messages/{messageId}/retry").path("x-request-schema").asText())
+            .isEqualTo("AiMessageRetryInput");
+        assertThat(operation(frozen, "GET /staff/appointments/{appointmentId}/ai-session").path("x-response-schema").asText())
+            .isEqualTo("AiConsultationTranscriptResponse");
+        assertThat(operation(frozen, "GET /admin/ai/sessions/{sessionId}").path("x-response-schema").asText())
+            .isEqualTo("AiConsultationAuditDetailResponse");
+        assertThat(operation(frozen, "GET /admin/reports/appointments").path("x-response-schema").asText())
+            .isEqualTo("ReportAppointmentsResponse");
+        assertThat(operation(frozen, "GET /staff/reports/workload").path("x-response-schema").asText())
+            .isEqualTo("ReportWorkloadResponse");
+        assertThat(operation(frozen, "GET /admin/reports/ai").path("x-response-schema").asText())
+            .isEqualTo("ReportAiUsageResponse");
+        assertThat(operation(frozen, "GET /admin/reports/model-usage").path("x-response-schema").asText())
+            .isEqualTo("ReportModelUsageResponse");
+        assertThat(operation(frozen, "GET /admin/reports/pets").path("x-response-schema").asText())
+            .isEqualTo("ReportPetDistributionResponse");
+        assertThat(operation(frozen, "GET /admin/reports/content").path("x-response-schema").asText())
+            .isEqualTo("ReportContentDistributionResponse");
         assertThat(operation(frozen, "PATCH /staff/triage-rules/{ruleId}").path("x-request-schema").asText())
             .isEqualTo("TriageRulePatchInput");
         assertThat(operation(frozen, "POST /staff/triage-rules/{ruleId}/submit-review")
@@ -382,7 +466,7 @@ class M0206ContractTest {
     }
 
     @Test
-    void springdocExportedBusinessRoutesAreImplementedSubsetOfFrozenDesign() throws Exception {
+    void springdocExportedBusinessRoutesMatchFrozenDesign() throws Exception {
         JsonNode frozen = frozenContract();
         String runtimeJson = mockMvc.perform(get("/v3/api-docs"))
             .andExpect(status().isOk())
@@ -393,6 +477,7 @@ class M0206ContractTest {
 
         Set<String> exported = operations(runtime.path("paths"), "/api/v1");
         assertThat(exported).containsExactlyInAnyOrderElementsOf(IMPLEMENTED_OPERATIONS);
+        assertThat(exported).containsExactlyInAnyOrderElementsOf(operations(frozen.path("paths"), ""));
         for (String key : exported) {
             JsonNode frozenOperation = operation(frozen, key);
             assertThat(frozenOperation.isMissingNode()).as(key + " must exist in frozen design").isFalse();
@@ -403,6 +488,7 @@ class M0206ContractTest {
                 || key.equals("POST /admin/menus")
                 || key.equals("POST /files")
                 || key.equals("POST /pets")
+                || key.equals("POST /ai/sessions")
                 || key.equals("POST /pets/{petId}/health-logs")
                 || key.equals("POST /appointments")
                 || key.equals("POST /appointments/{appointmentId}/change-requests")
@@ -415,9 +501,45 @@ class M0206ContractTest {
                 || key.equals("POST /staff/knowledge/documents/{documentId}/versions")
                 || key.equals("POST /staff/slots")
                 ? "201"
-                : "200";
+                : key.equals("POST /staff/knowledge/versions/{knowledgeVersionId}/index-jobs")
+                    || key.equals("POST /ai/sessions/{sessionId}/messages")
+                    || key.equals("POST /ai/messages/{messageId}/retry") ? "202" : "200";
             assertThat(frozenOperation.path("responses").has(expectedStatus)).as("%s returns %s", key, expectedStatus).isTrue();
         }
+    }
+
+    @Test
+    void runtimeIdentifiersAreStringsWhileNumericStatisticsStayNumbers() throws Exception {
+        JsonNode runtime = objectMapper.readTree(mockMvc.perform(get("/v3/api-docs"))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        JsonNode schemas = runtime.path("components").path("schemas");
+        assertThat(schemas.path("RoleView").path("properties").path("id").path("type").asText()).isEqualTo("string");
+        assertThat(schemas.path("UserRolesView").path("properties").path("roleIds").path("items").path("type").asText())
+            .isEqualTo("string");
+        JsonNode requestId = schemas.path("CreateAppointmentRequest").path("properties").path("petId");
+        assertThat(requestId.path("type").asText()).isEqualTo("string");
+        assertThat(requestId.has("minimum")).isFalse();
+        assertThat(requestId.has("exclusiveMinimum")).isFalse();
+        JsonNode attachments = schemas.path("SaveRequest").path("properties").path("attachmentIds");
+        assertThat(attachments.path("items").path("type").asText()).isEqualTo("string");
+        assertThat(attachments.path("maxItems").asInt()).isEqualTo(20);
+        assertThat(schemas.path("PetPage").path("properties").path("total").path("type").asText()).isEqualTo("integer");
+        assertThat(schemas.path("Metric").path("properties").path("numerator").path("type").asText()).isEqualTo("integer");
+        assertThat(schemas.path("TokenBundle").path("properties").path("expiresIn").path("type").asText()).isEqualTo("integer");
+        for (Map.Entry<String, JsonNode> entry : schemas.properties()) {
+            for (Map.Entry<String, JsonNode> field : entry.getValue().path("properties").properties()) {
+                String name = field.getKey();
+                if (!(name.equals("id") || name.endsWith("Id") || name.endsWith("Ids"))) continue;
+                JsonNode schema = field.getValue().path("type").asText().equals("array")
+                    ? field.getValue().path("items") : field.getValue();
+                assertThat(schema.path("type").asText()).as(entry.getKey() + "." + name).isNotEqualTo("integer");
+            }
+        }
+        JsonNode parameters = runtime.path("paths").path("/api/v1/pets/{petId}").path("get").path("parameters");
+        assertThat(parameters).anySatisfy(parameter -> {
+            assertThat(parameter.path("name").asText()).isEqualTo("petId");
+            assertThat(parameter.path("schema").path("type").asText()).isEqualTo("string");
+        });
     }
 
     private JsonNode frozenContract() throws Exception {

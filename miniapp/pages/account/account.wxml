@@ -1,0 +1,58 @@
+<view class="card">
+  <view class="title">账号与授权</view>
+  <view wx:if="{{busy}}" class="note" role="status">正在处理，请稍候…</view>
+  <view wx:if="{{error}}" class="error" role="alert" selectable>{{error}}</view>
+  <view wx:if="{{message}}" class="success" role="status" selectable>{{message}}</view>
+  <button bindtap="reload" disabled="{{busy}}">{{versionConflict ? '重新加载资料' : '刷新告知与资料'}}</button>
+</view>
+<view wx:if="{{!profile}}" class="card">
+  <view class="section-title">{{registerMode ? '注册宠物主人账号' : '登录宠物健康中心'}}</view>
+  <scroll-view wx:if="{{privacy}}" class="policy" scroll-y>
+    <view>隐私告知 · {{privacy.policyVersion}}</view><text selectable>{{privacy.text}}</text>
+  </scroll-view>
+  <view wx:else class="note">正在加载隐私告知。加载失败时请重试。</view>
+  <checkbox-group bindchange="privacyChanged"><label class="consent"><checkbox value="accepted" checked="{{privacyAccepted}}" disabled="{{busy || !privacy}}"/>已阅读并同意当前隐私告知（注册或微信登录需要）</label></checkbox-group>
+  <form wx:for="{{[formKey]}}" wx:key="*this" bindsubmit="submitLogin">
+    <label class="field">账号<input name="username" maxlength="64" placeholder="请输入账号" disabled="{{busy}}"/></label>
+    <label wx:if="{{registerMode}}" class="field">称呼<input name="displayName" maxlength="64" placeholder="请输入称呼" disabled="{{busy}}"/></label>
+    <label class="field">密码<input name="password" password maxlength="72" placeholder="{{registerMode ? '8～72 个字符' : '请输入密码'}}" disabled="{{busy}}"/></label>
+    <label wx:if="{{registerMode}}" class="field">确认密码<input name="confirmation" password maxlength="72" placeholder="请再次输入密码" disabled="{{busy}}"/></label>
+    <button form-type="submit" type="primary" loading="{{busy}}" disabled="{{busy || (registerMode && (!privacy || !privacyAccepted))}}">{{registerMode ? '注册并登录' : '账号密码登录'}}</button>
+  </form>
+  <button bindtap="toggleMode" disabled="{{busy}}">{{registerMode ? '已有账号，去登录' : '没有账号，去注册'}}</button>
+  <button bindtap="wechatLogin" disabled="{{busy || !privacy || !privacyAccepted}}">微信登录</button>
+  <button wx:if="{{!privacy}}" bindtap="reload" disabled="{{busy}}">重新加载告知</button>
+</view>
+<block wx:else>
+  <view class="card">
+    <view class="section-title">个人资料</view><view class="note">当前手机号：{{profile.phoneMasked || '未设置'}}</view>
+    <button bindtap="chooseAvatar" disabled="{{busy || versionConflict}}">选择图片并更新头像</button>
+    <progress wx:if="{{uploadProgress !== null}}" percent="{{uploadProgress}}" show-info/>
+    <button wx:if="{{profile.avatarFileId}}" bindtap="viewAvatar" disabled="{{busy}}">查看当前头像</button>
+    <form wx:for="{{[formKey]}}" wx:key="*this" bindsubmit="submitProfile">
+      <label class="field">称呼<input name="displayName" value="{{profile.displayName}}" maxlength="64" disabled="{{busy}}"/></label>
+      <label class="field">更换手机号<input name="phone" type="text" maxlength="32" placeholder="留空则保留当前手机号" disabled="{{busy}}"/></label>
+      <button form-type="submit" type="primary" disabled="{{busy || versionConflict}}">保存资料</button>
+    </form>
+  </view>
+  <view class="card">
+    <view class="section-title">AI 服务授权</view>
+    <view class="note">当前状态：{{aiEffective ? '已授权' : '未授权或授权已失效'}}。不授权仍可使用宠物档案和预约。</view>
+    <scroll-view wx:if="{{aiPolicy}}" class="policy" scroll-y><view>告知版本 {{aiPolicy.policyVersion}}</view><text selectable>{{aiPolicy.text}}</text></scroll-view>
+    <checkbox-group wx:if="{{!aiEffective}}" bindchange="aiChanged"><label class="consent"><checkbox value="accepted" checked="{{aiConfirmed}}" disabled="{{busy}}"/>我已阅读并同意 AI 服务告知</label></checkbox-group>
+    <button wx:if="{{!aiEffective}}" bindtap="acceptAi" disabled="{{busy || !aiPolicy || !aiConfirmed}}">接受 AI 授权</button>
+    <button wx:else bindtap="withdrawAi" disabled="{{busy}}">撤回 AI 授权</button>
+  </view>
+  <view class="card">
+    <view class="section-title">修改密码</view>
+    <view class="note">更新密码后全部登录会话失效。没有密码的微信账号可重新验证微信身份后设置密码。</view>
+    <label class="consent">使用微信身份验证<switch checked="{{useWechatProof}}" bindchange="proofChanged" disabled="{{busy}}"/></label>
+    <form wx:for="{{[formKey]}}" wx:key="*this" bindsubmit="submitPassword">
+      <label wx:if="{{!useWechatProof}}" class="field">当前密码<input name="oldPassword" password maxlength="72" disabled="{{busy}}"/></label>
+      <label class="field">新密码<input name="newPassword" password maxlength="72" placeholder="8～72 个字符" disabled="{{busy}}"/></label>
+      <label class="field">确认新密码<input name="confirmation" password maxlength="72" disabled="{{busy}}"/></label>
+      <button form-type="submit" disabled="{{busy}}">更新密码</button>
+    </form>
+  </view>
+  <view class="card"><button bindtap="logout" disabled="{{busy}}">退出登录</button></view>
+</block>

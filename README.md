@@ -1,6 +1,14 @@
 # AI 问诊宠物医院系统
 
-已验收 73/136 个小任务，完整模块 0/16。[技术基线和总体进度](doc/tasks/progress.md)
+公开副本不包含本机凭据；小程序AppID使用游客占位。本地演示请配置自己的`miniapp/project.config.json` AppID，AppSecret和模型Key仅填后端`.env`，不要提交这些真实值。
+
+已验收 128/136 个小任务，完整模块 0/16。[技术基线和总体进度](doc/tasks/progress.md)
+
+本机启动与演示操作见[本机演示手册](doc/demo-guide.md)。
+
+当前交付目标是本电脑上的毕业设计演示：本机 Web + 微信开发者工具 + 真实后端依赖。不要求购买域名、部署公网 HTTPS 或手机真机；本地开发模式会在联调记录中明确标注，不能以编译/替身测试代替实际页面操作。AppSecret、DeepSeek Key 和数据库密码仍只放在后端本地环境配置中。
+
+医院公开信息使用本地 `.env` 中的 `HOSPITAL_NAME`、`HOSPITAL_ADDRESS`、`HOSPITAL_PHONE` 和 `HOSPITAL_BUSINESS_HOURS`。微信地图可选填写真实医院的 `HOSPITAL_LATITUDE` 与 `HOSPITAL_LONGITUDE`，须成对且采用 GCJ02；未配置时只提供地址复制，不填虚构坐标。配置项见 `.env.example`，不需要微信或地图服务 Secret。
 
 运行时与依赖精确版本见[版本锁](tools/versions.lock.md)，环境验收见[M01-01证据](doc/evidence/M01-01.md)。`tools/check-env.ps1`支持显式传入Java、Node、pnpm和Docker路径；本机没有Python3.11时使用已锁digest的官方Python容器，不修改系统PATH。
 
@@ -18,7 +26,7 @@ mvn -f server/pom.xml spring-boot:run
 
 默认从项目根目录`.local/jwt-private.pem`和`.local/jwt-public.pem`加载。部署环境应把密钥置于外部secret目录，并通过`JWT_PRIVATE_KEY_LOCATION`、`JWT_PUBLIC_KEY_LOCATION`传入Spring Resource位置（如`file:E:/secrets/jwt-private.pem`）；`JWT_ALLOW_EPHEMERAL`只允许自动化测试显式开启。
 
-验证 http://127.0.0.1:8080/actuator/health 与 /api/v1/hospital。三个M03-01认证POST、`GET/PATCH /api/v1/me`、`GET /api/v1/me/menus`、四个管理员账号查询/创建/纠错端点、十个M03-07角色/菜单/关联管理端点、三个M03-08账号生命周期端点及三个M03-09政策/授权端点已有实现；其他尚未实现的业务接口仍由认证层保护且没有占位Controller。
+验证 http://127.0.0.1:8080/actuator/health 与 /api/v1/hospital。后端158个设计接口均已注册，冻结契约与运行态路径逐项一致；接口和表结构预查不代替各业务权限、事务及页面验收。严格接口契约见`doc/openapi.yaml`，覆盖登记见`doc/api-coverage.md`，当前剩余验收以任务清单为准。
 
 迁移文件在 `server/src/main/resources/db/migration/`，版本编排见该目录README。`clean`被禁用，checksum冲突必须新增前向迁移处理，不能用`repair`掩盖脚本被修改。
 
@@ -30,7 +38,7 @@ mvn -f server/pom.xml spring-boot:run
 
 M03-03已接入Spring Security OAuth2 Resource Server/Nimbus：每个Bearer请求校验RS256签名、issuer、时间、MINI/WEB audience，并从MySQL核对session所属用户/客户端、撤销时间、会话过期、账号状态和`token_version`；roles与aud分别进入`ROLE_*`、`AUD_*`权限上下文。`/staff/**`、`/admin/**`要求WEB，当前用户业务前缀要求MINI；未登录/无效token统一401 Envelope，合法token但aud不符统一403。
 
-M03-04仍未实现refresh轮换/重用检测、退出和改密；其他标记为PLANNED的业务接口仍无Controller，不能把“认证层已通过”误报为业务可用。注册登录验收见[M03-01证据](doc/evidence/M03-01.md)，资源服务器验收见[M03-03证据](doc/evidence/M03-03.md)。
+刷新轮换、重用撤销、退出和改密已通过身份回归。Web 使用 Secure Cookie 与 CSRF 请求头，部署时用 `IDENTITY_WEB_ORIGIN` 指定浏览器访问源。小程序通过请求体刷新。[注册登录](doc/evidence/M03-01.md) · [真实微信换码](doc/evidence/M03-02.md) · [资源服务器](doc/evidence/M03-03.md) · [刷新、退出和改密](doc/evidence/M03-04.md)
 
 ### 本人资料与权限菜单
 
@@ -122,6 +130,8 @@ MINI 主人可通过 `GET /api/v1/pets/{petId}/timeline` 查看健康日志、�
 
 管理员还可通过`publish`和`offline`动作发布/下架指南。发布重新校验正文、来源及当前精确绑定的READY/GUIDE封面；下架要求原因。两个动作均受version和全局幂等保护，下架后可编辑再发布，发布不会自动创建知识库或RAG索引记录。证据见[M09-02验收记录](doc/evidence/M09-02.md)。
 
+小程序用户可查询已发布指南和清洗后的正文。浏览事件按用户、指南和上海自然日去重。[M09-03 验收记录](doc/evidence/M09-03.md)
+
 ### 急症纯规则评估器
 
 M10-01已提供封闭的predicate JSON Schema和`TriageEvaluator`。规则只支持ALL/ANY、当前症状、筛查答案及持续分钟数的固定运算；未知字段、脚本和SQL样式内容在求值前拒绝。明确发生、否定、假设、历史已结束和未知使用三值逻辑区分，信息不足保留UNKNOWN，非猫犬物种标记覆盖限制。证据见[M10-01验收记录](doc/evidence/M10-01.md)。
@@ -178,9 +188,47 @@ M04-07提供`GET /api/v1/admin/audit-logs`和`GET /api/v1/admin/ai/call-logs`。
 
 固定版本 BGE 模型提供 CPU 分词和 512 维归一化向量。依赖、权重预下载、回环运行及离线测试命令见 [Embedding 本地运行说明](embedding/README.md)。
 
+Qdrant 适配器支持 512 维 Cosine 集合、稳定点 ID 和物种与 profile 过滤。[M11-05验收记录](doc/evidence/M11-05.md)
+
+知识索引任务持久化到 MySQL。运行本地 Embedding 与 Qdrant 后，可在 Java 进程配置 `EMBEDDING_ENABLED=true`、`QDRANT_ENABLED=true` 和 `KNOWLEDGE_INDEX_WORKER_ENABLED=true`，并配置对应凭据。worker 完整回读向量后标记 READY。[M11-06验收记录](doc/evidence/M11-06.md)
+
+管理员可发布当前模型索引 READY 且已批准的知识版本。MySQL 原子切换发布指针，下架后通过同一可见性校验过滤 Qdrant 残留点。[M11-07验收记录](doc/evidence/M11-07.md)
+
+管理员和有效医生可在知识库预览本地 BGE 与 Qdrant 的实际检索结果。检索只返回当前已发布的有效片段。没有达到相关性阈值的片段时返回资料不足。[M11-08验收记录](doc/evidence/M11-08.md)
+
+准备本地镜像和模型后可用 `tools/evaluate-rag.ps1` 复现 24 道检索评估。脚本输出逐题排名、Recall@5 和可见性泄漏数。[RAG 离线评估](doc/evidence/rag-evaluation.md)
+
+固定缓存禁网推理、旧 profile 切换、Qdrant 断开恢复和索引重跑均已有真实服务验证。[M11-10 验收记录](doc/evidence/M11-10.md)
+
+小程序主人可创建、查询和关闭本人问诊会话。创建时冻结宠物资料，仍有排队或处理中消息时禁止关闭。[M12-01 验收记录](doc/evidence/M12-01.md)
+
+问诊消息经授权后写入持久队列。客户端可按序号重新加载列表或轮询单条消息状态。[M12-02 验收记录](doc/evidence/M12-02.md)
+
+问诊上下文读取已提交病历事实，滚动摘要按版本写回，失败时保留旧边界。[M12-04 验收记录](doc/evidence/M12-04.md)
+
+以 `AI_CONSULTATION_WORKER_ENABLED=true` 启用问诊队列处理。规则优先识别急症并固定回复，其余轮次复核授权后进入检索与生成。[M12-05 验收记录](doc/evidence/M12-05.md)
+
+结构化回复经固定 Schema 校验。主人可查看问诊引用原快照，知识下架后历史引用仍可读。[M12-06 验收记录](doc/evidence/M12-06.md)
+
+问诊租约到期后，未外呼任务恢复排队。结果未知时由主人显式重试，新代与旧响应隔离。[M12-07 验收记录](doc/evidence/M12-07.md)
+
+医生仅可读符合访问窗口的本人预约关联会话。后台审计读取按角色授权，调用上下文要求额外权限。[M12-08 验收记录](doc/evidence/M12-08.md)
+
+DeepSeek 已使用虚构宠物资料完成真实两轮问诊、引用及急症零外呼验收。[M12-09 验收记录](doc/evidence/deepseek-live.md)
+
+管理员可查看运营概览、预约与全院医生统计。医生只能查看本人工作量。创建批次、已结束时段批次和当前待处理分别统计。[M13-02 验收记录](doc/evidence/M13-02.md)
+
+AI 报表提供使用、急症和七天会话转化统计。拥有模型日志权限的管理员可读取按供应方、模型和调用类型分组的用量。[M13-03 验收记录](doc/evidence/M13-03.md)
+
+管理员可查看在册宠物的物种、年龄和按轮去重的症状，以及指南浏览趋势和排行。[M13-04 验收记录](doc/evidence/M13-04.md)
+
+八条报表已完成角色隔离、查询计划与固定数据集响应基线验收。[M13-05 验收记录](doc/evidence/M13-05.md)
+
+权限与并发矩阵覆盖跨账号访问、私有附件、幂等、抢号、取消与接诊竞争，以及改期与过期竞争。[M16-04 验收记录](doc/evidence/M16-04.md)
+
 ## OpenAPI 契约
 
-`doc/openapi.yaml` 冻结详细设计中的 158 个唯一方法与路径，采用 JSON 兼容的 YAML 1.2 语法。`doc/api-coverage.md` 登记主责任任务和实现状态，当前 130 项为 `IMPLEMENTED`，28 项为 `PLANNED`。任务验收状态和验证证据另见总体进度。
+`doc/openapi.yaml` 冻结详细设计中的 158 个唯一方法与路径，采用 JSON 兼容的 YAML 1.2 语法。`doc/api-coverage.md` 登记主责任任务和实现状态，当前 158 项为 `IMPLEMENTED`。任务验收状态和验证证据另见总体进度。
 
 使用Node24确定性生成或校验契约与两端类型，不需要联网：
 
@@ -193,13 +241,39 @@ pnpm --dir miniapp contract:check
 
 生成类型分别位于`web/src/generated/api-types.ts`和`miniapp/generated/api-types.ts`，禁止手工修改。校验会同时检查158项设计与任务责任清单精确一致、本地引用、示例、字符串ID、鉴权、写操作幂等键、version和统一错误响应；业务实现新增或调整接口时必须同步详细设计、责任清单并重新生成。
 
+`node tools/check-delivery-coverage.mjs`独立对照设计动作、冻结契约与33张表DDL；有本机实际Springdoc快照时可加`--runtime`核对已注册路径和ID元数据。`node tools/check-sensitive-output.mjs`使用本机凭据字面量检查源码、测试XML和本机JSON报告，只输出数量；这些检查不代替权限、事务、页面验收或完整隐私审计。[数值响应修复](doc/evidence/json-numeric-contract.md) · [自动文档ID修复](doc/evidence/openapi-id-metadata.md)
+
 ## Web
 
 在 Node24 环境安装 web/ 依赖，运行 pnpm --dir web dev。开发端口默认5173，API代理到8080。
 
+Web Axios 客户端与错误提示已通过请求场景测试和 Chrome 首页回归。开发时从 `http://127.0.0.1:5173/login` 登录，并将后端 `IDENTITY_WEB_ORIGIN` 配置为 `http://127.0.0.1:5173`。后台菜单按服务端角色与权限显示。[M14-01 验收](doc/evidence/M14-01.md) · [M14-02 验收](doc/evidence/M14-02.md)
+
+有账号查看权限的管理员可打开 `/admin/users`。管理权限开放开通、资料纠错、启停与重置密码。[M14-03 验收](doc/evidence/M14-03.md)
+
+有权限的管理员可在 `/admin/rbac` 查看和配置角色、菜单树与用户角色。[M14-04 验收](doc/evidence/M14-04.md)
+
+医生和管理员可在预约工作台筛选、查看预约并处理服务端允许的动作。[M14-06 验收](doc/evidence/M14-06.md)
+
+预约详情支持改期历史和医生改期协商，目标时段满员时保留原预约时间。[M14-07 验收](doc/evidence/M14-07.md)
+
+医生可在诊疗中填写病历、上传附件、保存草稿并提交完成接诊。[M14-08 验收](doc/evidence/M14-08.md)
+
+历史病历支持版本对比、旧版附件下载及署名医生修订。审计管理员可只读查看。[M14-09 验收](doc/evidence/M14-09.md)
+
+宠物档案按预约授权展示医生可见的资料与健康日志。管理员可按权限纠正基础资料、审计查询日志。[M14-10 验收](doc/evidence/M14-10.md)
+
+医生可从授权预约读取关联问诊。具备问诊审计权限的管理员可在 `/admin/ai/sessions` 查看会话、历史引用与模型调用摘要。[M14-11 验收](doc/evidence/M14-11.md)
+
+健康指南页面支持管理员编写、上传封面、发布和下架，医生可只读查看。[M14-12 验收](doc/evidence/M14-12.md)
+
+健康标准由医生维护专业内容，管理员发布和下架。页面明确展示适用月龄、参考条件和来源。[M14-13 验收](doc/evidence/M14-13.md)
+
+急症规则支持可视化条件组、医生审核、管理员启停及带证据的样例预览。[M14-14 验收](doc/evidence/M14-14.md)
+
 ## 小程序
 
-微信开发者工具导入 `miniapp/`，项目类型选择“小程序”，根目录保持当前目录。仓库中的 `touristappid` 仅供骨架预览；真实 AppID 应写入开发者工具生成且不提交的私有项目配置，真机登录必须使用真实 AppID。AppSecret 只置于后端环境变量，绝不能写入小程序源码或项目配置。可注入的微信API边界位于 `miniapp/platform/wechat.ts`，本地Vitest使用替身验证临时code和请求包装，不伪造微信服务端换码成功。
+微信开发者工具导入 `miniapp/`，项目类型选择“小程序”，根目录保持当前目录。项目已配置用户提供的真实 AppID（公开标识）；在微信开发者工具本机演示。AppID不等同AppSecret。AppSecret 只置于后端环境变量，绝不能写入小程序源码或项目配置。可注入的微信API边界位于 `miniapp/platform/wechat.ts`，本地Vitest使用替身验证临时code和请求包装，不伪造微信服务端换码成功。
 
 ## 本地依赖
 

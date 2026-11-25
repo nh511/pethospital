@@ -5,16 +5,21 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.pethospital.appointment.AppointmentChangeService;
 import com.pethospital.appointment.AppointmentChangeTimeoutScanner;
 import com.pethospital.identity.Rs256AccessTokenIssuer;
 import com.pethospital.testing.MySqlTestContainer;
 import com.pethospital.testing.TestTags;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
@@ -31,6 +36,8 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Tag(TestTags.MYSQL_IT)
 @SpringBootTest(properties = {
@@ -46,7 +53,7 @@ class M0709IT {
     private static final long DOCTOR = 170_903;
     private static final long ADMIN = 170_904;
     private final Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-    private enum Scenario { REJECT, WITHDRAW, EXPIRE, CONFIRM }
+    private enum Scenario { REJECT, WITHDRAW, EXPIRE, CONFIRM, ACCEPT_EXPIRY_RACE }
 
     @DynamicPropertySource
     static void databaseProperties(DynamicPropertyRegistry registry) {
@@ -58,8 +65,10 @@ class M0709IT {
     @Autowired MockMvc mockMvc;
     @Autowired JdbcTemplate jdbc;
     @Autowired Rs256AccessTokenIssuer tokenIssuer;
+    @Autowired AppointmentChangeService changes;
     @Autowired AppointmentChangeTimeoutScanner scanner;
     @Autowired ScheduledAnnotationBeanPostProcessor scheduler;
+    @Autowired PlatformTransactionManager transactions;
 
     @AfterAll
     static void stopIsolatedMySql() {
@@ -147,6 +156,65 @@ class M0709IT {
             appointment(s), old(s))).isOne();
         assertCapacity(s);
     }
+
+    @Test
+    void acceptWaitingForDoctorLockCannotMoveCapacityAfterExpiry() throws Exception {
+        Scenario scenario = Scenario.ACCEPT_EXPIRY_RACE;
+        Instant expires = Instant.now().plusSeconds(8).truncatedTo(ChronoUnit.MILLIS);
+        jdbc.update("UPDATE appointment_change_request SET expires_at=? WHERE id=?", utc(expires), request(scenario));
+        String token = doctor();
+        try (var workers = Executors.newFixedThreadPool(2)) {
+            ExpiryRace race = new TransactionTemplate(transactions).execute(transaction -> {
+                jdbc.queryForObject("SELECT id FROM doctor_profile WHERE id=? FOR UPDATE", Long.class, DOCTOR);
+                Future<ResultActions> acceptance = workers.submit(() ->
+                    action(scenario, "accept", "m1604-accept-expiry", token, "{\"version\":0}"));
+                awaitDoctorLock("FROM doctor_profile d", Duration.ofSeconds(6));
+                assertThat(Instant.now()).isBefore(expires);
+
+                pause(Duration.between(Instant.now(), expires.plusMillis(1)));
+                Future<Boolean> expiration = workers.submit(() -> changes.expire(request(scenario)));
+                awaitDoctorLock("SELECT user_id FROM doctor_profile", Duration.ofSeconds(6));
+                return new ExpiryRace(acceptance, expiration);
+            });
+            race.acceptance().get(10, TimeUnit.SECONDS).andExpect(status().isConflict());
+            assertThat(race.expiration().get(10, TimeUnit.SECONDS)).isTrue();
+        }
+
+        assertClosed(scenario, "EXPIRED", null, "改期申请已到期");
+        assertThat(count("SELECT COUNT(*) FROM audit_log WHERE resource_id=? AND action='APPOINTMENT_CHANGE_ACCEPT'",
+            request(scenario))).isZero();
+        assertThat(count("SELECT COUNT(*) FROM user_notice WHERE resource_id=? AND notice_type='APPOINTMENT_RESCHEDULED'",
+            appointment(scenario))).isZero();
+    }
+
+    private void awaitDoctorLock(String sqlFragment, Duration timeout) {
+        Instant until = Instant.now().plus(timeout);
+        while (Instant.now().isBefore(until)) {
+            boolean waiting = jdbc.queryForList("SHOW FULL PROCESSLIST").stream()
+                .map(process -> process.get("Info"))
+                .anyMatch(query -> query instanceof String sql && sql.contains(sqlFragment)
+                    && sql.contains("FOR UPDATE") && sql.contains(Long.toString(DOCTOR)));
+            if (waiting) {
+                return;
+            }
+            pause(Duration.ofMillis(25));
+        }
+        throw new AssertionError("未观测到医生锁等待 " + sqlFragment);
+    }
+
+    private static void pause(Duration duration) {
+        if (duration.isNegative()) {
+            return;
+        }
+        try {
+            Thread.sleep(duration);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError("并发验证被中断", interrupted);
+        }
+    }
+
+    private record ExpiryRace(Future<ResultActions> acceptance, Future<Boolean> expiration) { }
 
     private void assertClosed(Scenario s, String state, Long responder, String reason) {
         assertThat(count("""

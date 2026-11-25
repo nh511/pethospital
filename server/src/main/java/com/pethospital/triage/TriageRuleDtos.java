@@ -1,5 +1,8 @@
 package com.pethospital.triage;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.pethospital.shared.NumericLongSerializer;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -111,7 +114,7 @@ public final class TriageRuleDtos {
     ) {
     }
 
-    public record RulePage(List<RuleView> items, int page, int pageSize, long total) {
+    public record RulePage(List<RuleView> items, int page, int pageSize, @JsonSerialize(using = NumericLongSerializer.class) long total) {
         public RulePage {
             items = List.copyOf(items);
         }
