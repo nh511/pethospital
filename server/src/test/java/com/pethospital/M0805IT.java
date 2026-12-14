@@ -1,5 +1,7 @@
 package com.pethospital;
 
+import javax.sql.DataSource;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -122,8 +124,8 @@ class M0805IT {
     }
 
     @AfterAll
-    static void cleanupDatabase() {
-        MYSQL.close();
+    static void cleanupDatabase(@Autowired DataSource dataSource) throws Exception {
+        MYSQL.close(dataSource);
     }
 
     @Test

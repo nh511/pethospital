@@ -6,20 +6,36 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const secrets = new Set()
 assert.ok(fs.existsSync(path.join(root, '.env')), '需要本机.env作为实际凭据检查来源，不输出其内容')
-for (const name of ['.env', '.local/demo-services.env']) {
+for (const name of ['.env', '.local/demo-services.env', '.local/profile-phone.env', '.local/delivery.env', '.local/recovery-m1606.env']) {
   const file = path.join(root, name)
   if (!fs.existsSync(file)) continue
   for (const row of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
     const match = row.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)$/)
-    if (!match || !/(PASSWORD|SECRET|TOKEN|API_KEY|ACCESS_KEY|PRIVATE_KEY_BASE64)/.test(match[1])) continue
+    if (!match || !/(PASSWORD|SECRET|TOKEN|API_KEY|ACCESS_KEY|KEY_BASE64)/.test(match[1])) continue
     const value = match[2].trim().replace(/^(['"])(.*)\1$/, '$2')
     if (value.length >= 8 && !value.includes('CHANGE_ME')) secrets.add(value)
   }
+}
+for (const name of ['.local/jwt-private.pem', '.local/delivery/jwt-private.pem', '.local/recovery-m1606/jwt-private.pem']) {
+  const file = path.join(root, name)
+  if (fs.existsSync(file)) secrets.add(fs.readFileSync(file, 'utf8').trim())
 }
 const access = path.join(root, '.local/demo-access.json')
 if (fs.existsSync(access)) {
   const password = JSON.parse(fs.readFileSync(access, 'utf8').replace(/^\uFEFF/, '')).password
   assert.ok(typeof password === 'string' && password.length >= 12, '演示密码来源格式不符合预期')
+  secrets.add(password)
+}
+const deliveryAccess = path.join(root, '.local/delivery/check-state.json')
+if (fs.existsSync(deliveryAccess)) {
+  const password = JSON.parse(fs.readFileSync(deliveryAccess, 'utf8')).password
+  assert.ok(typeof password === 'string' && password.length >= 12)
+  secrets.add(password)
+}
+const releaseAccess = path.join(root, '.local/release-check.json')
+if (fs.existsSync(releaseAccess)) {
+  const password = JSON.parse(fs.readFileSync(releaseAccess, 'utf8')).password
+  assert.ok(typeof password === 'string' && password.length >= 12)
   secrets.add(password)
 }
 assert.ok(secrets.size > 0, '没有可用于比对的本机凭据，不能报告检查通过')
@@ -35,7 +51,8 @@ function scanSources(directory) {
       || entry.name.startsWith('.env') && entry.name !== '.env.example') continue
     const file = path.join(directory, entry.name)
     if (entry.isDirectory()) scanSources(file)
-    else if (/\.(md|java|ts|mjs|js|json|xml|sql|vue|yml|yaml|ps1|py|sh|toml|txt|conf|wxml|wxss|css|html)$/.test(entry.name)) {
+    else if (/\.(md|java|ts|mjs|js|json|xml|sql|vue|yml|yaml|ps1|py|sh|toml|txt|conf|wxml|wxss|css|html)$/.test(entry.name)
+      || entry.name.endsWith('Dockerfile')) {
       const text = fs.readFileSync(file, 'utf8')
       result.sourceFiles++
       if (containsSecret(text)) result.sourceCredentialMatches++
@@ -47,12 +64,13 @@ function scanSources(directory) {
   }
 }
 scanSources(root)
-for (const name of ['server/target/surefire-reports', 'server/target/failsafe-reports', 'server/target/local-demo']) {
+for (const name of ['server/target/surefire-reports', 'server/target/failsafe-reports',
+  'server/target/local-demo', 'server/target/m1602', 'server/target/m1603', 'server/target/m1605', 'server/target/m1606', 'server/target/m1607']) {
   const directory = path.join(root, name)
   if (!fs.existsSync(directory)) continue
   for (const entry of fs.readdirSync(directory)) {
     const xml = /^TEST-.*\.xml$/.test(entry)
-    const localJson = name.endsWith('/local-demo') && entry.endsWith('.json')
+    const localJson = !name.endsWith('-reports') && entry.endsWith('.json')
     if (!xml && !localJson) continue
     const text = fs.readFileSync(path.join(directory, entry), 'utf8')
     if (xml) result.xmlFiles++

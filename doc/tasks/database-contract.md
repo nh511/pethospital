@@ -1,6 +1,6 @@
 # M02 数据库迁移与接口契约
 
-更新：2026-10-30。状态：任务已实现但模块门槛未满足；任务 7/7。模块是单体项目的工作包，不代表独立微服务。
+更新：2026-12-14。任务 7/7，本机模块级验收通过。[最终验收](../evidence/M16-08.md)
 
 ## 输入与边界
 
@@ -70,7 +70,7 @@
   - 交付产物：Mapper映射、测试fixture和独立demo导入命令。
   - 验收条件：JSON/UTC/大整数往返一致；夹具可重建；演示密码从环境注入且不能在生产自动创建。
   - 验证方法：`.\server\mvnw.cmd -f server/pom.xml -Pit "-Dit.test=M0205IT" verify`；本任务建立同名真实断言用例，需隔离MySQL；纯规则用例可同时运行单元测试。
-  - 证据：`doc/evidence/M02-05.md`；MP3.5.18 Mapper/分页/乐观锁/ASSIGN_ID、统一JsonNode TypeHandler、显式本机demo CLI和固定夹具已实现。M0205IT在MySQL8.4.13通过4项，普通测试21项、M0204IT回归5项通过。
+  - 证据：[M02-05实际记录](../evidence/M02-05.md)；MP3.5.18 Mapper/分页/乐观锁/ASSIGN_ID、统一JsonNode TypeHandler、显式本机demo CLI和固定夹具已实现。M0205IT在MySQL8.4.13通过4项，普通测试21项、M0204IT回归5项通过。
 
 ### M02-06
 

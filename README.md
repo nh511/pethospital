@@ -1,10 +1,10 @@
 # AI 问诊宠物医院系统
 
-公开副本不包含本机凭据；小程序AppID使用游客占位。本地演示请配置自己的`miniapp/project.config.json` AppID，AppSecret和模型Key仅填后端`.env`，不要提交这些真实值。
+仓库使用游客 AppID 占位。演示时按本机手册配置自己的 AppID，AppSecret 和模型 Key 只填写在后端本机配置中。
 
-已验收 128/136 个小任务，完整模块 0/16。[技术基线和总体进度](doc/tasks/progress.md)
+本机毕业设计验收完成，136/136 个小任务与 16/16 个模块均已通过。[最终验收](doc/evidence/M16-08.md)。[技术基线和总体进度](doc/tasks/progress.md)
 
-本机启动与演示操作见[本机演示手册](doc/demo-guide.md)。
+本机启动与演示操作见[本机演示手册](doc/demo-guide.md)。架构、角色权限、业务状态及真实评估见[系统说明](doc/system-overview.md)；[镜像部署](doc/local-deployment.md)、[备份恢复](doc/backup-recovery.md)、[证据索引](doc/evidence/README.md)分别提供可复现步骤。
 
 当前交付目标是本电脑上的毕业设计演示：本机 Web + 微信开发者工具 + 真实后端依赖。不要求购买域名、部署公网 HTTPS 或手机真机；本地开发模式会在联调记录中明确标注，不能以编译/替身测试代替实际页面操作。AppSecret、DeepSeek Key 和数据库密码仍只放在后端本地环境配置中。
 
@@ -140,11 +140,11 @@ M10-01已提供封闭的predicate JSON Schema和`TriageEvaluator`。规则只支
 
 ### 统一报表时间口径
 
-M13-01提供`ReportRange`、指标DTO和安全查询窗口。请求时间使用带偏移ISO 8601并转UTC查询，响应固定以Asia/Shanghai展示；所有范围为开始含、结束不含且最长366天。预约created与scheduled批次分别映射固定数据库列，不能由请求拼接SQL列名；比例分母为0时返回null。当前尚未实现八个具体报表端点。证据见[M13-01验收记录](doc/evidence/M13-01.md)。
+M13-01提供`ReportRange`、指标DTO和安全查询窗口。请求时间使用带偏移ISO 8601并转UTC查询，响应固定以Asia/Shanghai展示；所有范围为开始含、结束不含且最长366天。预约created与scheduled批次分别映射固定数据库列，不能由请求拼接SQL列名；比例分母为0时返回null。八个具体报表端点及双端所需页面已在M13与M14后续任务验收，最新覆盖见[M16-01](doc/evidence/M16-01.md)。证据见[M13-01验收记录](doc/evidence/M13-01.md)。
 
 ### DeepSeek HTTP 适配器
 
-M12-03提供服务端`DeepSeekAdapter`，通过`/chat/completions`请求`deepseek-flash`，显式关闭thinking并要求JSON object响应。手机号、邮箱和身份证号在出站前替换；连接/读取超时、429、5xx和坏JSON映射为稳定错误，传输层不自动重发可能计费的调用；未知Token用量保持null。API Key只从`DEEPSEEK_API_KEY`读取，不进入客户端或日志。当前仅通过本机HTTP stub验收，未配置真实Key、未声称真实模型联调或医疗准确性；证据见[M12-03验收记录](doc/evidence/M12-03.md)。
+M12-03提供服务端`DeepSeekAdapter`，通过`/chat/completions`请求`deepseek-flash`，显式关闭thinking并要求JSON object响应。手机号、邮箱和身份证号在出站前替换；连接/读取超时、429、5xx和坏JSON映射为稳定错误，传输层不自动重发可能计费的调用；未知Token用量保持null。API Key只从`DEEPSEEK_API_KEY`读取，不进入客户端或日志。本机受控HTTP故障与真实调用分开留证：适配器边界见[M12-03](doc/evidence/M12-03.md)，真实BGE/Qdrant、两轮DeepSeek及医生关联全链见[M16-03](doc/evidence/M16-03.md)。真实Key仅在本机配置，不据此声称临床准确性。
 
 ### 通用审计与写幂等
 
@@ -179,7 +179,7 @@ M04-07提供`GET /api/v1/admin/audit-logs`和`GET /api/v1/admin/ai/call-logs`。
 演示数据不会随应用启动自动创建。只允许对本机MySQL显式执行导入脚本；执行前在当前进程环境设置`DB_URL`、`MYSQL_USER`、`MYSQL_PASSWORD`、`DEMO_PASSWORD`，并设置`DEMO_FIXTURE_CONFIRM=REBUILD_LOCAL_DEMO`。脚本拒绝`prod`/`production` profile和非localhost地址，不打印密码：
 
 ```powershell
-.\tools\import-demo.ps1 -JavaHome $env:JAVA_HOME
+.\tools\import-demo.ps1 -JavaHome 'D:\idea\IntelliJ IDEA Community Edition 2024.3.3\jbr'
 ```
 
 命令先执行 Flyway 校验和迁移，再在一个事务内重建固定保留 ID 的演示数据。数据包括两名用户、两名医生、一名管理员、宠物、健康日志、时段、预约、AI 会话、健康内容，以及一份带初版和修订快照的正式病历。重复执行按固定 ID 替换演示行，密码由本次 `DEMO_PASSWORD` 生成新的 BCrypt 哈希。人物、宠物和内容均为虚构。
@@ -277,7 +277,7 @@ Web Axios 客户端与错误提示已通过请求场景测试和 Chrome 首页�
 
 ## 本地依赖
 
-先生成本地随机凭据（已有 .env 时拒绝覆盖），再启动三个服务：
+已有本机数据时按演示手册使用start-local-services启动原容器。以下仅用于首次空环境准备：生成本地随机凭据（已有.env时拒绝覆盖）并启动数据服务。
 
 ```powershell
 .\tools\init-env.ps1
@@ -298,8 +298,8 @@ MySQL使用13306避免覆盖本机3306，Qdrant6333、S3端点8333，均绑定12
 M01-07 数据库集成测试使用 Testcontainers 启动隔离的 `mysql:8.4.13`，测试表只存在于临时容器。没有可访问的 Docker 引擎时命令会明确失败，不回退到 H2，也不跳过：
 
 ```powershell
-& .\tools\run-maven.ps1 -JavaHome $env:JAVA_HOME -MavenArgs @('-o','test')
-& .\tools\run-maven.ps1 -JavaHome $env:JAVA_HOME -MavenArgs @('-Pit','-Dit.test=M0107IT','verify')
+& .\tools\run-maven.ps1 -JavaHome 'D:\idea\IntelliJ IDEA Community Edition 2024.3.3\jbr' -MavenArgs @('-o','test')
+& .\tools\run-maven.ps1 -JavaHome 'D:\idea\IntelliJ IDEA Community Edition 2024.3.3\jbr' -MavenArgs @('-Pit','-Dit.test=M0107IT','verify')
 ```
 
 可用 `-Dgroups=http-stub` 或 `-Dgroups=mysql-it` 按标签筛选；`M0107IT` 验证真实 InnoDB 回滚、并发任务唯一领取及 worker token/generation fencing。

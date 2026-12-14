@@ -47,3 +47,27 @@ Docker Desktop4.86.0（236216），Linux Engine29.7.2，Compose插件5.3.1，amd
 Testcontainers1.21.4本次使用固定辅助清理镜像 `testcontainers/ryuk:0.12.0`，本机RepoDigest为 `testcontainers/ryuk@sha256:dd3f023a6ed7015b3f95a49ccd65a2daf0c56e681422c12952b19a810dfa6298`。它只管理临时测试容器，不属于项目 `pet-hospital` 容器组。
 
 2026-11-25本机演示复核：Codex缓存Node实际为24.22.3，pnpm仍为10.20.0。当前双端类型/Vitest及OpenAPI检查均使用此实际运行时；未覆盖全局PATH/JAVA_HOME、未更改已固定依赖或部署镜像版本。前文24.22.1为历史环境记录。
+
+2026-12-14本轮M15/M16联调实际Node为24.24.0、Java仍为JBR21.0.6；仅沿用Codex本机运行时，未修改全局PATH或已固定的部署基线。
+
+
+2026-12-14 M16-05本机部署镜像已真实构建与启动验证。官方基镜像：Nginx1.30.9-alpine@sha256:f4d899d80aace5e118306956588eb256be0a1bcac97058d98e4788cd1c9082d5；Temurin21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443。来源：[Nginx稳定下载](https://nginx.org/en/download.html)、[Temurin官方镜像](https://hub.docker.com/_/eclipse-temurin)。本地构建镜像按不可变ID启动（区别于registry RepoDigest）：
+
+- pet-hospital-delivery-embedding-1: `sha256:1044bc801b8d45becf3d8005bd133b6acaee8bacae9f900ede0a415cf30e95b9`
+
+- pet-hospital-delivery-backend-1: `sha256:46a0d57654064010cd330b9fb6ad61acea2d9047c0ae945351de1839591b8dcc`
+
+- pet-hospital-delivery-web-1: `sha256:343c4750ad9f23eef29ffb4bcdd0ebd3bd9eb4b9c34b3afe7b29841bdc31315e`
+
+后端JAR SHA256为d1bd0b7475f5900e62200a51a1bd4e149252ba4f32b25ecb978e503fcf4a9836；Java实际普通测试89/89、Web生产类型/构建通过。原开发服务未替换。
+
+
+2026-12-14 M16-06取票生产修复后的最新镜像：
+
+- `DELIVERY_BACKEND_IMAGE=sha256:b33447c01d92442426893300ca9b24d92bb409080191130f9f8951e13cbfe12d`
+
+- `DELIVERY_WEB_IMAGE=sha256:db18d1b657c7526c2b8b626e89582cf9aed7514f300ac83bed349c453d92d3d4`
+
+- `DELIVERY_EMBEDDING_IMAGE=sha256:05773931d73ad667a2e782e49b53f915d8b85ec0776fa210b00303d84365cada`
+
+JAR SHA256 `82a53ab158bba6ba1436bf7f6d354b7555fb24a7265fa4eb6cdb2ebbc1220467`；普通89/89、真实联合16/16及M0405屏障8/8、新双端类型/Mini150/150通过，Node子进程固定24.24.0，契约158/349 source=f45a5d631fab。18080/18081按新锁启动并实际复核；前次镜像ID为历史构建，保持原记录。

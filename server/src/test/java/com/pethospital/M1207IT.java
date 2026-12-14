@@ -16,6 +16,7 @@ import com.pethospital.testing.MySqlTestContainer;
 import com.pethospital.testing.TestTags;
 import java.sql.Timestamp;
 import java.time.Instant;
+import javax.sql.DataSource;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -79,9 +80,12 @@ class M1207IT {
     }
 
     @AfterAll
-    static void cleanup() {
-        HTTP.close();
-        MYSQL.close();
+    static void cleanup(@Autowired DataSource dataSource) throws Exception {
+        try {
+            HTTP.close();
+        } finally {
+            MYSQL.close(dataSource);
+        }
     }
 
     @Test

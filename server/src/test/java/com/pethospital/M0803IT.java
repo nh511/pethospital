@@ -1,5 +1,7 @@
 package com.pethospital;
 
+import javax.sql.DataSource;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -106,13 +108,13 @@ class M0803IT {
     }
 
     @AfterAll
-    void cleanup() {
+    void cleanup(@Autowired DataSource dataSource) throws Exception {
         try {
             if (storedObject) {
                 storage.delete(objectKey);
             }
         } finally {
-            MYSQL.close();
+            MYSQL.close(dataSource);
         }
     }
 

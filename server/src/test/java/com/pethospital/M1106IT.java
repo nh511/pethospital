@@ -31,6 +31,7 @@ import java.nio.file.Path;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import javax.sql.DataSource;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -124,14 +125,18 @@ class M1106IT {
     }
 
     @AfterAll
-    static void cleanup() {
+    static void cleanup(@Autowired DataSource dataSource) throws Exception {
         if (relay != null) {
             relay.stop(0);
         }
         RELAY_THREADS.close();
         RELAY_HTTP.close();
-        try (MYSQL; QDRANT; EMBEDDING) {
-            // Containers hold only the isolated fixtures.
+        try {
+            MYSQL.close(dataSource);
+        } finally {
+            try (QDRANT; EMBEDDING) {
+                // Containers hold only the isolated fixtures.
+            }
         }
     }
 

@@ -1,0 +1,10 @@
+# Always run with -p pet-hospital-recovery-m1606 and its separate environment.
+services:
+  backend:
+    environment:
+      IDENTITY_WEB_ORIGIN: http://127.0.0.1:18081
+      S3_PUBLIC_ENDPOINT: http://127.0.0.1:18081
+      KNOWLEDGE_INDEX_WORKER_ENABLED: ${RECOVERY_WORKER_ENABLED:-false}
+      AI_CONSULTATION_WORKER_ENABLED: ${RECOVERY_WORKER_ENABLED:-false}
+  web:
+    ports: !override ["127.0.0.1:18081:8080"]

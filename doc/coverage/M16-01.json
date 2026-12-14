@@ -1,0 +1,4815 @@
+{
+  "scope": "M16-01功能、责任任务、证据和实际测试报告追溯；页面证据的真实服务/单元边界见各记录，端到端闭环另由M16-02/03验收",
+  "featureCount": 19,
+  "operationCount": 158,
+  "gaps": [],
+  "features": [
+    {
+      "id": "F01",
+      "description": "登录、退出、查看/修改个人资料、修改密码；小程序支持微信登录及账号注册登录",
+      "backend": [
+        {
+          "id": "M03-01",
+          "done": true,
+          "title": "实现用户注册和密码登录",
+          "file": "doc/tasks/identity-access.md",
+          "evidence": [
+            "doc/evidence/M03-01.md"
+          ]
+        },
+        {
+          "id": "M03-02",
+          "done": true,
+          "title": "实现微信 code 换身份",
+          "file": "doc/tasks/identity-access.md",
+          "evidence": [
+            "doc/evidence/M03-02.md"
+          ]
+        },
+        {
+          "id": "M03-03",
+          "done": true,
+          "title": "实现 JWT 与会话撤销",
+          "file": "doc/tasks/identity-access.md",
+          "evidence": [
+            "doc/evidence/M03-03.md"
+          ]
+        },
+        {
+          "id": "M03-04",
+          "done": true,
+          "title": "实现刷新、退出和密码变更",
+          "file": "doc/tasks/identity-access.md",
+          "evidence": [
+            "doc/evidence/M03-04.md"
+          ]
+        },
+        {
+          "id": "M03-05",
+          "done": true,
+          "title": "实现本人资料与权限菜单",
+          "file": "doc/tasks/identity-access.md",
+          "evidence": [
+            "doc/evidence/M03-05.md"
+          ]
+        },
+        {
+          "id": "M03-08",
+          "done": true,
+          "title": "实现账号启停与密码重置",
+          "file": "doc/tasks/identity-access.md",
+          "evidence": [
+            "doc/evidence/M03-08.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-02",
+          "done": true,
+          "title": "实现后台登录和动态菜单框架",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-02.md"
+          ]
+        },
+        {
+          "id": "M14-03",
+          "done": true,
+          "title": "实现账号管理页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-03.md"
+          ]
+        },
+        {
+          "id": "M14-17",
+          "done": true,
+          "title": "实现通知、个人资料和公共附件交互",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-17.md"
+          ]
+        },
+        {
+          "id": "M15-02",
+          "done": true,
+          "title": "实现注册登录与授权告知",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-02.md"
+          ]
+        }
+      ],
+      "operations": [
+        "POST /admin/users/{userId}/disable",
+        "POST /admin/users/{userId}/enable",
+        "POST /admin/users/{userId}/reset-password",
+        "POST /auth/logout",
+        "POST /auth/refresh",
+        "POST /auth/user/login",
+        "POST /auth/user/register",
+        "POST /auth/web/login",
+        "POST /auth/wechat/login",
+        "GET /me",
+        "PATCH /me",
+        "POST /me/change-password",
+        "GET /me/menus"
+      ]
+    },
+    {
+      "id": "F02",
+      "description": "添加、编辑、查看、归档宠物；查看按时间排列的健康记录",
+      "backend": [
+        {
+          "id": "M05-01",
+          "done": true,
+          "title": "实现宠物创建及列表",
+          "file": "doc/tasks/pet-health.md",
+          "evidence": [
+            "doc/evidence/M05-01.md"
+          ]
+        },
+        {
+          "id": "M05-02",
+          "done": true,
+          "title": "实现宠物详情与版本编辑",
+          "file": "doc/tasks/pet-health.md",
+          "evidence": [
+            "doc/evidence/M05-02.md"
+          ]
+        },
+        {
+          "id": "M05-03",
+          "done": true,
+          "title": "实现宠物归档",
+          "file": "doc/tasks/pet-health.md",
+          "evidence": [
+            "doc/evidence/M05-03.md"
+          ]
+        },
+        {
+          "id": "M05-07",
+          "done": true,
+          "title": "实现健康时间线聚合",
+          "file": "doc/tasks/pet-health.md",
+          "evidence": [
+            "doc/evidence/M05-07.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-10",
+          "done": true,
+          "title": "实现医生宠物档案工作区",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-10.md"
+          ]
+        },
+        {
+          "id": "M15-03",
+          "done": true,
+          "title": "实现宠物列表与基础资料编辑",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-03.md"
+          ]
+        },
+        {
+          "id": "M15-10",
+          "done": true,
+          "title": "实现正式病历与健康时间线",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-10.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /pets",
+        "POST /pets",
+        "GET /pets/{petId}",
+        "PATCH /pets/{petId}",
+        "POST /pets/{petId}/archive",
+        "GET /pets/{petId}/timeline"
+      ]
+    },
+    {
+      "id": "F03",
+      "description": "新增、修改自己的日常健康日志，记录饮食、排便、活动、体重与附件",
+      "backend": [
+        {
+          "id": "M05-04",
+          "done": true,
+          "title": "实现健康日志新增与查询",
+          "file": "doc/tasks/pet-health.md",
+          "evidence": [
+            "doc/evidence/M05-04.md"
+          ]
+        },
+        {
+          "id": "M05-05",
+          "done": true,
+          "title": "实现健康日志修订",
+          "file": "doc/tasks/pet-health.md",
+          "evidence": [
+            "doc/evidence/M05-05.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-10",
+          "done": true,
+          "title": "实现医生宠物档案工作区",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-10.md"
+          ]
+        },
+        {
+          "id": "M15-04",
+          "done": true,
+          "title": "实现日常健康日志页面",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-04.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /pets/{petId}/health-logs",
+        "POST /pets/{petId}/health-logs",
+        "GET /pets/{petId}/health-logs/{logId}",
+        "PATCH /pets/{petId}/health-logs/{logId}"
+      ]
+    },
+    {
+      "id": "F04",
+      "description": "查看临床病历；医生保存草稿、提交、修订，用户只读",
+      "backend": [
+        {
+          "id": "M07-06",
+          "done": true,
+          "title": "实现开始诊疗和爽约",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-06.md"
+          ]
+        },
+        {
+          "id": "M08-01",
+          "done": true,
+          "title": "实现病历草稿读取与保存",
+          "file": "doc/tasks/clinical-records.md",
+          "evidence": [
+            "doc/evidence/M08-01.md"
+          ]
+        },
+        {
+          "id": "M08-02",
+          "done": true,
+          "title": "实现提交病历并完成预约",
+          "file": "doc/tasks/clinical-records.md",
+          "evidence": [
+            "doc/evidence/M08-02.md"
+          ]
+        },
+        {
+          "id": "M08-03",
+          "done": true,
+          "title": "实现病历修订",
+          "file": "doc/tasks/clinical-records.md",
+          "evidence": [
+            "doc/evidence/M08-03.md"
+          ]
+        },
+        {
+          "id": "M08-04",
+          "done": true,
+          "title": "实现用户及医生病历查询",
+          "file": "doc/tasks/clinical-records.md",
+          "evidence": [
+            "doc/evidence/M08-04.md"
+          ]
+        },
+        {
+          "id": "M08-05",
+          "done": true,
+          "title": "验证病历历史、附件与授权一致",
+          "file": "doc/tasks/clinical-records.md",
+          "evidence": [
+            "doc/evidence/M08-05.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-08",
+          "done": true,
+          "title": "实现病历草稿与完成接诊页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-08.md"
+          ]
+        },
+        {
+          "id": "M14-09",
+          "done": true,
+          "title": "实现历史病历与修订页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-09.md"
+          ]
+        },
+        {
+          "id": "M15-10",
+          "done": true,
+          "title": "实现正式病历与健康时间线",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-10.md"
+          ]
+        },
+        {
+          "id": "M15-12",
+          "done": true,
+          "title": "完成本机微信开发者工具联调",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-12.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /medical-records/{recordId}",
+        "GET /medical-records/{recordId}/versions",
+        "GET /pets/{petId}/medical-records",
+        "POST /staff/appointments/{appointmentId}/complete",
+        "GET /staff/appointments/{appointmentId}/medical-draft",
+        "PUT /staff/appointments/{appointmentId}/medical-draft",
+        "POST /staff/appointments/{appointmentId}/no-show",
+        "POST /staff/appointments/{appointmentId}/start",
+        "POST /staff/medical-records/{recordId}/revisions",
+        "GET /staff/pets/{petId}/medical-records"
+      ]
+    },
+    {
+      "id": "F05",
+      "description": "按宠物建立 AI 会话，多轮追问，查看历史和引用资料；医生查看预约关联会话",
+      "backend": [
+        {
+          "id": "M12-01",
+          "done": true,
+          "title": "实现会话生命周期与列表",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-01.md"
+          ]
+        },
+        {
+          "id": "M12-02",
+          "done": true,
+          "title": "实现消息持久化和轮询接口",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-02.md"
+          ]
+        },
+        {
+          "id": "M12-03",
+          "done": true,
+          "title": "实现DeepSeek HTTP适配器",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-03.md"
+          ]
+        },
+        {
+          "id": "M12-04",
+          "done": true,
+          "title": "实现上下文与滚动摘要",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-04.md"
+          ]
+        },
+        {
+          "id": "M12-05",
+          "done": true,
+          "title": "接入规则优先问诊worker",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-05.md"
+          ]
+        },
+        {
+          "id": "M12-06",
+          "done": true,
+          "title": "实现输出校验、引用快照与最终落库",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-06.md"
+          ]
+        },
+        {
+          "id": "M12-08",
+          "done": true,
+          "title": "实现医生协同和后台审计读取",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-08.md"
+          ]
+        },
+        {
+          "id": "M12-09",
+          "done": true,
+          "title": "完成真实DeepSeek问诊验收",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/deepseek-live.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-11",
+          "done": true,
+          "title": "实现关联AI记录与审计页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-11.md"
+          ]
+        },
+        {
+          "id": "M15-05",
+          "done": true,
+          "title": "实现AI会话列表和消息恢复",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-05.md"
+          ]
+        },
+        {
+          "id": "M15-06",
+          "done": true,
+          "title": "实现风险提示、引用与预约入口",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-06.md"
+          ]
+        },
+        {
+          "id": "M15-12",
+          "done": true,
+          "title": "完成本机微信开发者工具联调",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-12.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /admin/ai/sessions",
+        "GET /admin/ai/sessions/{sessionId}",
+        "GET /ai/messages/{messageId}",
+        "GET /ai/messages/{messageId}/references",
+        "GET /ai/sessions",
+        "POST /ai/sessions",
+        "GET /ai/sessions/{sessionId}",
+        "POST /ai/sessions/{sessionId}/close",
+        "GET /ai/sessions/{sessionId}/messages",
+        "POST /ai/sessions/{sessionId}/messages",
+        "GET /staff/appointments/{appointmentId}/ai-session"
+      ]
+    },
+    {
+      "id": "F06",
+      "description": "症状初筛、规则识别、模型风险辅助、立即就医提示；医生审核规则",
+      "backend": [
+        {
+          "id": "M10-01",
+          "done": true,
+          "title": "定义可配置规则Schema与纯规则评估器",
+          "file": "doc/tasks/emergency-triage.md",
+          "evidence": [
+            "doc/evidence/M10-01.md"
+          ]
+        },
+        {
+          "id": "M10-02",
+          "done": true,
+          "title": "实现规则草稿与新修订",
+          "file": "doc/tasks/emergency-triage.md",
+          "evidence": [
+            "doc/evidence/M10-02.md"
+          ]
+        },
+        {
+          "id": "M10-03",
+          "done": true,
+          "title": "实现提交审核与医生审核",
+          "file": "doc/tasks/emergency-triage.md",
+          "evidence": [
+            "doc/evidence/M10-03.md"
+          ]
+        },
+        {
+          "id": "M10-04",
+          "done": true,
+          "title": "实现启用、停用与规则预览",
+          "file": "doc/tasks/emergency-triage.md",
+          "evidence": [
+            "doc/evidence/M10-04.md"
+          ]
+        },
+        {
+          "id": "M10-05",
+          "done": true,
+          "title": "提供问诊前置分诊服务",
+          "file": "doc/tasks/emergency-triage.md",
+          "evidence": [
+            "doc/evidence/M10-05.md"
+          ]
+        },
+        {
+          "id": "M10-06",
+          "done": true,
+          "title": "建立分诊回归样例集",
+          "file": "doc/tasks/emergency-triage.md",
+          "evidence": [
+            "doc/evidence/M10-06.md"
+          ]
+        },
+        {
+          "id": "M12-05",
+          "done": true,
+          "title": "接入规则优先问诊worker",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-05.md"
+          ]
+        },
+        {
+          "id": "M12-06",
+          "done": true,
+          "title": "实现输出校验、引用快照与最终落库",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-06.md"
+          ]
+        },
+        {
+          "id": "M12-09",
+          "done": true,
+          "title": "完成真实DeepSeek问诊验收",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/deepseek-live.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-14",
+          "done": true,
+          "title": "实现急症规则编辑与审核页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-14.md"
+          ]
+        },
+        {
+          "id": "M15-06",
+          "done": true,
+          "title": "实现风险提示、引用与预约入口",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-06.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /ai/messages/{messageId}/references",
+        "GET /staff/triage-rules",
+        "POST /staff/triage-rules",
+        "GET /staff/triage-rules/{ruleId}",
+        "PATCH /staff/triage-rules/{ruleId}",
+        "POST /staff/triage-rules/{ruleId}/disable",
+        "POST /staff/triage-rules/{ruleId}/enable",
+        "POST /staff/triage-rules/{ruleId}/review",
+        "POST /staff/triage-rules/{ruleId}/submit-review",
+        "POST /staff/triage-rules/test"
+      ]
+    },
+    {
+      "id": "F07",
+      "description": "管理知识草稿与版本、医生审核、分块、Embedding、向量索引、发布/下架、检索预览",
+      "backend": [
+        {
+          "id": "M11-01",
+          "done": true,
+          "title": "实现知识文档及版本CRUD",
+          "file": "doc/tasks/knowledge-rag.md",
+          "evidence": [
+            "doc/evidence/M11-01.md"
+          ]
+        },
+        {
+          "id": "M11-02",
+          "done": true,
+          "title": "实现医生审核流程",
+          "file": "doc/tasks/knowledge-rag.md",
+          "evidence": [
+            "doc/evidence/M11-02.md"
+          ]
+        },
+        {
+          "id": "M11-03",
+          "done": true,
+          "title": "建立本地 Embedding 服务",
+          "file": "doc/tasks/knowledge-rag.md",
+          "evidence": [
+            "doc/evidence/M11-03.md"
+          ]
+        },
+        {
+          "id": "M11-04",
+          "done": true,
+          "title": "实现按token分块与profile指纹",
+          "file": "doc/tasks/knowledge-rag.md",
+          "evidence": [
+            "doc/evidence/M11-04.md"
+          ]
+        },
+        {
+          "id": "M11-05",
+          "done": true,
+          "title": "实现Qdrant集合和适配器",
+          "file": "doc/tasks/knowledge-rag.md",
+          "evidence": [
+            "doc/evidence/M11-05.md"
+          ]
+        },
+        {
+          "id": "M11-06",
+          "done": true,
+          "title": "实现持久索引任务",
+          "file": "doc/tasks/knowledge-rag.md",
+          "evidence": [
+            "doc/evidence/M11-06.md"
+          ]
+        },
+        {
+          "id": "M11-07",
+          "done": true,
+          "title": "实现知识发布及下架",
+          "file": "doc/tasks/knowledge-rag.md",
+          "evidence": [
+            "doc/evidence/M11-07.md"
+          ]
+        },
+        {
+          "id": "M11-08",
+          "done": true,
+          "title": "实现检索预览与生成检索器",
+          "file": "doc/tasks/knowledge-rag.md",
+          "evidence": [
+            "doc/evidence/M11-08.md"
+          ]
+        },
+        {
+          "id": "M11-09",
+          "done": true,
+          "title": "建立RAG离线效果评估集",
+          "file": "doc/tasks/knowledge-rag.md",
+          "evidence": [
+            "doc/evidence/rag-evaluation.md"
+          ]
+        },
+        {
+          "id": "M11-10",
+          "done": true,
+          "title": "验证真实向量链路与恢复",
+          "file": "doc/tasks/knowledge-rag.md",
+          "evidence": [
+            "doc/evidence/M11-10.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-15",
+          "done": true,
+          "title": "实现知识文档与版本审核页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-15.md"
+          ]
+        },
+        {
+          "id": "M14-16",
+          "done": true,
+          "title": "实现索引任务与检索预览页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-16.md"
+          ]
+        },
+        {
+          "id": "M14-20",
+          "done": true,
+          "title": "完成Web真实后端角色流程验收",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-20.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /staff/knowledge/documents",
+        "POST /staff/knowledge/documents",
+        "GET /staff/knowledge/documents/{documentId}",
+        "PATCH /staff/knowledge/documents/{documentId}",
+        "POST /staff/knowledge/documents/{documentId}/offline",
+        "POST /staff/knowledge/documents/{documentId}/publish",
+        "GET /staff/knowledge/documents/{documentId}/versions",
+        "POST /staff/knowledge/documents/{documentId}/versions",
+        "GET /staff/knowledge/index-jobs/{jobId}",
+        "POST /staff/knowledge/search-preview",
+        "GET /staff/knowledge/versions/{knowledgeVersionId}",
+        "PATCH /staff/knowledge/versions/{knowledgeVersionId}",
+        "POST /staff/knowledge/versions/{knowledgeVersionId}/index-jobs",
+        "POST /staff/knowledge/versions/{knowledgeVersionId}/review",
+        "POST /staff/knowledge/versions/{knowledgeVersionId}/submit-review"
+      ]
+    },
+    {
+      "id": "F08",
+      "description": "浏览健康指南，管理员新增编辑上下架；医生只读",
+      "backend": [
+        {
+          "id": "M09-01",
+          "done": true,
+          "title": "实现健康指南后台录入与编辑",
+          "file": "doc/tasks/health-content.md",
+          "evidence": [
+            "doc/evidence/M09-01.md"
+          ]
+        },
+        {
+          "id": "M09-02",
+          "done": true,
+          "title": "实现指南发布与下架",
+          "file": "doc/tasks/health-content.md",
+          "evidence": [
+            "doc/evidence/M09-02.md"
+          ]
+        },
+        {
+          "id": "M09-03",
+          "done": true,
+          "title": "实现用户指南浏览和去重统计",
+          "file": "doc/tasks/health-content.md",
+          "evidence": [
+            "doc/evidence/M09-03.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-12",
+          "done": true,
+          "title": "实现健康指南编辑和发布页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-12.md"
+          ]
+        },
+        {
+          "id": "M15-11",
+          "done": true,
+          "title": "实现健康科普与通知页面",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-11.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /health/guides",
+        "GET /health/guides/{guideId}",
+        "GET /staff/health/guides",
+        "POST /staff/health/guides",
+        "GET /staff/health/guides/{guideId}",
+        "PATCH /staff/health/guides/{guideId}",
+        "POST /staff/health/guides/{guideId}/offline",
+        "POST /staff/health/guides/{guideId}/publish"
+      ]
+    },
+    {
+      "id": "F09",
+      "description": "查询通用健康标准；医生维护专业内容，管理员管理发布",
+      "backend": [
+        {
+          "id": "M09-04",
+          "done": true,
+          "title": "实现健康标准医生录入与维护",
+          "file": "doc/tasks/health-content.md",
+          "evidence": [
+            "doc/evidence/M09-04.md"
+          ]
+        },
+        {
+          "id": "M09-05",
+          "done": true,
+          "title": "实现标准发布与用户查询",
+          "file": "doc/tasks/health-content.md",
+          "evidence": [
+            "doc/evidence/M09-05.md"
+          ]
+        },
+        {
+          "id": "M09-06",
+          "done": true,
+          "title": "完成健康内容端点契约验收",
+          "file": "doc/tasks/health-content.md",
+          "evidence": [
+            "doc/evidence/M09-06.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-13",
+          "done": true,
+          "title": "实现健康标准专业维护页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-13.md"
+          ]
+        },
+        {
+          "id": "M15-11",
+          "done": true,
+          "title": "实现健康科普与通知页面",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-11.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /health/standards",
+        "GET /staff/health/standards",
+        "POST /staff/health/standards",
+        "GET /staff/health/standards/{standardId}",
+        "PATCH /staff/health/standards/{standardId}",
+        "POST /staff/health/standards/{standardId}/offline",
+        "POST /staff/health/standards/{standardId}/publish"
+      ]
+    },
+    {
+      "id": "F10",
+      "description": "医生列表、可预约时段；医生维护本人排班，管理员统筹排班",
+      "backend": [
+        {
+          "id": "M06-01",
+          "done": true,
+          "title": "实现医生资料管理",
+          "file": "doc/tasks/doctors-scheduling.md",
+          "evidence": [
+            "doc/evidence/M06-01.md"
+          ]
+        },
+        {
+          "id": "M06-02",
+          "done": true,
+          "title": "实现公开医生列表详情",
+          "file": "doc/tasks/doctors-scheduling.md",
+          "evidence": [
+            "doc/evidence/M06-02.md"
+          ]
+        },
+        {
+          "id": "M06-03",
+          "done": true,
+          "title": "实现排班创建与查询",
+          "file": "doc/tasks/doctors-scheduling.md",
+          "evidence": [
+            "doc/evidence/M06-03.md"
+          ]
+        },
+        {
+          "id": "M06-04",
+          "done": true,
+          "title": "实现容量调整和开关时段",
+          "file": "doc/tasks/doctors-scheduling.md",
+          "evidence": [
+            "doc/evidence/M06-04.md"
+          ]
+        },
+        {
+          "id": "M06-05",
+          "done": true,
+          "title": "实现用户可预约时段查询",
+          "file": "doc/tasks/doctors-scheduling.md",
+          "evidence": [
+            "doc/evidence/M06-05.md"
+          ]
+        },
+        {
+          "id": "M06-06",
+          "done": true,
+          "title": "实现医生启停与前置检查",
+          "file": "doc/tasks/doctors-scheduling.md",
+          "evidence": [
+            "doc/evidence/M06-06.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-05",
+          "done": true,
+          "title": "实现医生资料与排班页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-05.md"
+          ]
+        },
+        {
+          "id": "M14-20",
+          "done": true,
+          "title": "完成Web真实后端角色流程验收",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-20.md"
+          ]
+        },
+        {
+          "id": "M15-07",
+          "done": true,
+          "title": "实现医生选择和可预约时段页面",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-07.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /admin/doctors",
+        "POST /admin/doctors",
+        "PATCH /admin/doctors/{doctorId}",
+        "POST /admin/doctors/{doctorId}/disable",
+        "POST /admin/doctors/{doctorId}/enable",
+        "GET /doctors",
+        "GET /doctors/{doctorId}",
+        "GET /doctors/{doctorId}/slots",
+        "GET /staff/doctor-profile",
+        "PATCH /staff/doctor-profile",
+        "GET /staff/slots",
+        "POST /staff/slots",
+        "PATCH /staff/slots/{slotId}",
+        "POST /staff/slots/{slotId}/close",
+        "POST /staff/slots/{slotId}/open"
+      ]
+    },
+    {
+      "id": "F11",
+      "description": "用户选医生、时段和宠物提交；医生确认/拒绝、开始/完成诊疗、标记爽约；用户/医院取消",
+      "backend": [
+        {
+          "id": "M07-01",
+          "done": true,
+          "title": "实现七状态领域规则",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-01.md"
+          ]
+        },
+        {
+          "id": "M07-02",
+          "done": true,
+          "title": "实现创建占位事务",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-02.md"
+          ]
+        },
+        {
+          "id": "M07-03",
+          "done": true,
+          "title": "实现两端预约查询与轨迹",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-03.md"
+          ]
+        },
+        {
+          "id": "M07-04",
+          "done": true,
+          "title": "实现医生确认和拒绝",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-04.md"
+          ]
+        },
+        {
+          "id": "M07-05",
+          "done": true,
+          "title": "实现双方取消和待确认超时",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-05.md"
+          ]
+        },
+        {
+          "id": "M07-06",
+          "done": true,
+          "title": "实现开始诊疗和爽约",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-06.md"
+          ]
+        },
+        {
+          "id": "M07-10",
+          "done": true,
+          "title": "完成预约并发与故障专项验收",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-10.md"
+          ]
+        },
+        {
+          "id": "M08-02",
+          "done": true,
+          "title": "实现提交病历并完成预约",
+          "file": "doc/tasks/clinical-records.md",
+          "evidence": [
+            "doc/evidence/M08-02.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-06",
+          "done": true,
+          "title": "实现预约列表与基础动作",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-06.md"
+          ]
+        },
+        {
+          "id": "M14-08",
+          "done": true,
+          "title": "实现病历草稿与完成接诊页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-08.md"
+          ]
+        },
+        {
+          "id": "M15-07",
+          "done": true,
+          "title": "实现医生选择和可预约时段页面",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-07.md"
+          ]
+        },
+        {
+          "id": "M15-08",
+          "done": true,
+          "title": "实现预约列表详情与取消",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-08.md"
+          ]
+        },
+        {
+          "id": "M15-12",
+          "done": true,
+          "title": "完成本机微信开发者工具联调",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-12.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /appointments",
+        "POST /appointments",
+        "GET /appointments/{appointmentId}",
+        "POST /appointments/{appointmentId}/cancel",
+        "GET /staff/appointments",
+        "GET /staff/appointments/{appointmentId}",
+        "POST /staff/appointments/{appointmentId}/cancel",
+        "POST /staff/appointments/{appointmentId}/complete",
+        "POST /staff/appointments/{appointmentId}/confirm",
+        "POST /staff/appointments/{appointmentId}/no-show",
+        "POST /staff/appointments/{appointmentId}/reject",
+        "POST /staff/appointments/{appointmentId}/start",
+        "GET /staff/appointments/{appointmentId}/status-logs"
+      ]
+    },
+    {
+      "id": "F12",
+      "description": "提出、接受、拒绝、撤回改期；管理员查看和协助取消",
+      "backend": [
+        {
+          "id": "M07-07",
+          "done": true,
+          "title": "实现改期申请与历史",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-07.md"
+          ]
+        },
+        {
+          "id": "M07-08",
+          "done": true,
+          "title": "实现改期接受的原子迁移",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-08.md"
+          ]
+        },
+        {
+          "id": "M07-09",
+          "done": true,
+          "title": "实现改期拒绝、撤回和过期",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-09.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-07",
+          "done": true,
+          "title": "实现预约改期协商页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-07.md"
+          ]
+        },
+        {
+          "id": "M14-20",
+          "done": true,
+          "title": "完成Web真实后端角色流程验收",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-20.md"
+          ]
+        },
+        {
+          "id": "M15-09",
+          "done": true,
+          "title": "实现双向改期协商页面",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-09.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /appointments/{appointmentId}/change-requests",
+        "POST /appointments/{appointmentId}/change-requests",
+        "POST /change-requests/{changeRequestId}/accept",
+        "POST /change-requests/{changeRequestId}/reject",
+        "POST /change-requests/{changeRequestId}/withdraw",
+        "GET /staff/appointments/{appointmentId}/change-requests",
+        "POST /staff/appointments/{appointmentId}/change-requests"
+      ]
+    },
+    {
+      "id": "F13",
+      "description": "本人待处理预约、今日接诊、已完成记录；查看获授权宠物的日志/病历和关联 AI 会话",
+      "backend": [
+        {
+          "id": "M06-07",
+          "done": true,
+          "title": "实现医生工作台与宠物查询",
+          "file": "doc/tasks/doctors-scheduling.md",
+          "evidence": [
+            "doc/evidence/M06-07.md"
+          ]
+        },
+        {
+          "id": "M12-08",
+          "done": true,
+          "title": "实现医生协同和后台审计读取",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-08.md"
+          ]
+        },
+        {
+          "id": "M08-04",
+          "done": true,
+          "title": "实现用户及医生病历查询",
+          "file": "doc/tasks/clinical-records.md",
+          "evidence": [
+            "doc/evidence/M08-04.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-06",
+          "done": true,
+          "title": "实现预约列表与基础动作",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-06.md"
+          ]
+        },
+        {
+          "id": "M14-10",
+          "done": true,
+          "title": "实现医生宠物档案工作区",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-10.md"
+          ]
+        },
+        {
+          "id": "M14-11",
+          "done": true,
+          "title": "实现关联AI记录与审计页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-11.md"
+          ]
+        },
+        {
+          "id": "M14-20",
+          "done": true,
+          "title": "完成Web真实后端角色流程验收",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-20.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /admin/ai/sessions",
+        "GET /admin/ai/sessions/{sessionId}",
+        "GET /medical-records/{recordId}",
+        "GET /medical-records/{recordId}/versions",
+        "GET /pets/{petId}/medical-records",
+        "GET /staff/appointments/{appointmentId}/ai-session",
+        "GET /staff/dashboard",
+        "GET /staff/pets",
+        "GET /staff/pets/{petId}",
+        "GET /staff/pets/{petId}/health-logs",
+        "GET /staff/pets/{petId}/medical-records"
+      ]
+    },
+    {
+      "id": "F14",
+      "description": "用户/医生账号、角色、菜单、权限配置；个人账号停用",
+      "backend": [
+        {
+          "id": "M03-06",
+          "done": true,
+          "title": "实现管理员账号开通与资料",
+          "file": "doc/tasks/identity-access.md",
+          "evidence": [
+            "doc/evidence/M03-06.md"
+          ]
+        },
+        {
+          "id": "M03-07",
+          "done": true,
+          "title": "实现角色、菜单与关联管理",
+          "file": "doc/tasks/identity-access.md",
+          "evidence": [
+            "doc/evidence/M03-07.md"
+          ]
+        },
+        {
+          "id": "M03-08",
+          "done": true,
+          "title": "实现账号启停与密码重置",
+          "file": "doc/tasks/identity-access.md",
+          "evidence": [
+            "doc/evidence/M03-08.md"
+          ]
+        },
+        {
+          "id": "M06-01",
+          "done": true,
+          "title": "实现医生资料管理",
+          "file": "doc/tasks/doctors-scheduling.md",
+          "evidence": [
+            "doc/evidence/M06-01.md"
+          ]
+        },
+        {
+          "id": "M06-06",
+          "done": true,
+          "title": "实现医生启停与前置检查",
+          "file": "doc/tasks/doctors-scheduling.md",
+          "evidence": [
+            "doc/evidence/M06-06.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-03",
+          "done": true,
+          "title": "实现账号管理页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-03.md"
+          ]
+        },
+        {
+          "id": "M14-04",
+          "done": true,
+          "title": "实现角色和菜单配置页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-04.md"
+          ]
+        },
+        {
+          "id": "M14-05",
+          "done": true,
+          "title": "实现医生资料与排班页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-05.md"
+          ]
+        },
+        {
+          "id": "M14-20",
+          "done": true,
+          "title": "完成Web真实后端角色流程验收",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-20.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /admin/doctors",
+        "POST /admin/doctors",
+        "PATCH /admin/doctors/{doctorId}",
+        "POST /admin/doctors/{doctorId}/disable",
+        "POST /admin/doctors/{doctorId}/enable",
+        "GET /admin/menus",
+        "POST /admin/menus",
+        "PATCH /admin/menus/{menuId}",
+        "GET /admin/roles",
+        "POST /admin/roles",
+        "PATCH /admin/roles/{roleId}",
+        "GET /admin/roles/{roleId}/menus",
+        "PUT /admin/roles/{roleId}/menus",
+        "GET /admin/users",
+        "POST /admin/users",
+        "GET /admin/users/{userId}",
+        "PATCH /admin/users/{userId}",
+        "POST /admin/users/{userId}/disable",
+        "POST /admin/users/{userId}/enable",
+        "POST /admin/users/{userId}/reset-password",
+        "GET /admin/users/{userId}/roles",
+        "PUT /admin/users/{userId}/roles",
+        "GET /staff/doctor-profile",
+        "PATCH /staff/doctor-profile"
+      ]
+    },
+    {
+      "id": "F15",
+      "description": "上传头像、宠物图片、日志和检查报告；私有附件授权下载、解绑",
+      "backend": [
+        {
+          "id": "M04-02",
+          "done": true,
+          "title": "实现 S3 私有存储适配器",
+          "file": "doc/tasks/shared-services.md",
+          "evidence": [
+            "doc/evidence/M04-02.md"
+          ]
+        },
+        {
+          "id": "M04-03",
+          "done": true,
+          "title": "实现安全上传与元数据",
+          "file": "doc/tasks/shared-services.md",
+          "evidence": [
+            "doc/evidence/M04-03.md"
+          ]
+        },
+        {
+          "id": "M04-04",
+          "done": true,
+          "title": "实现业务附件绑定策略",
+          "file": "doc/tasks/shared-services.md",
+          "evidence": [
+            "doc/evidence/M04-04.md"
+          ]
+        },
+        {
+          "id": "M04-05",
+          "done": true,
+          "title": "实现下载票据与未绑定清理",
+          "file": "doc/tasks/shared-services.md",
+          "evidence": [
+            "doc/evidence/M04-05.md"
+          ]
+        },
+        {
+          "id": "M08-05",
+          "done": true,
+          "title": "验证病历历史、附件与授权一致",
+          "file": "doc/tasks/clinical-records.md",
+          "evidence": [
+            "doc/evidence/M08-05.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-05",
+          "done": true,
+          "title": "实现医生资料与排班页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-05.md"
+          ]
+        },
+        {
+          "id": "M14-08",
+          "done": true,
+          "title": "实现病历草稿与完成接诊页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-08.md"
+          ]
+        },
+        {
+          "id": "M14-09",
+          "done": true,
+          "title": "实现历史病历与修订页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-09.md"
+          ]
+        },
+        {
+          "id": "M14-15",
+          "done": true,
+          "title": "实现知识文档与版本审核页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-15.md"
+          ]
+        },
+        {
+          "id": "M14-17",
+          "done": true,
+          "title": "实现通知、个人资料和公共附件交互",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-17.md"
+          ]
+        },
+        {
+          "id": "M15-04",
+          "done": true,
+          "title": "实现日常健康日志页面",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-04.md"
+          ]
+        },
+        {
+          "id": "M15-10",
+          "done": true,
+          "title": "实现正式病历与健康时间线",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-10.md"
+          ]
+        },
+        {
+          "id": "M15-12",
+          "done": true,
+          "title": "完成本机微信开发者工具联调",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-12.md"
+          ]
+        }
+      ],
+      "operations": [
+        "POST /files",
+        "GET /files/{fileId}",
+        "POST /files/{fileId}/discard",
+        "POST /files/{fileId}/download-ticket"
+      ]
+    },
+    {
+      "id": "F16",
+      "description": "预约确认、拒绝、取消、改期、诊疗完成等站内消息，未读和已读",
+      "backend": [
+        {
+          "id": "M04-06",
+          "done": true,
+          "title": "实现同事务站内消息",
+          "file": "doc/tasks/shared-services.md",
+          "evidence": [
+            "doc/evidence/M04-06.md"
+          ]
+        },
+        {
+          "id": "M07-04",
+          "done": true,
+          "title": "实现医生确认和拒绝",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-04.md"
+          ]
+        },
+        {
+          "id": "M07-05",
+          "done": true,
+          "title": "实现双方取消和待确认超时",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-05.md"
+          ]
+        },
+        {
+          "id": "M07-08",
+          "done": true,
+          "title": "实现改期接受的原子迁移",
+          "file": "doc/tasks/appointments.md",
+          "evidence": [
+            "doc/evidence/M07-08.md"
+          ]
+        },
+        {
+          "id": "M08-02",
+          "done": true,
+          "title": "实现提交病历并完成预约",
+          "file": "doc/tasks/clinical-records.md",
+          "evidence": [
+            "doc/evidence/M08-02.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-17",
+          "done": true,
+          "title": "实现通知、个人资料和公共附件交互",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-17.md"
+          ]
+        },
+        {
+          "id": "M14-20",
+          "done": true,
+          "title": "完成Web真实后端角色流程验收",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-20.md"
+          ]
+        },
+        {
+          "id": "M15-11",
+          "done": true,
+          "title": "实现健康科普与通知页面",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-11.md"
+          ]
+        }
+      ],
+      "operations": [
+        "POST /appointments/{appointmentId}/cancel",
+        "POST /change-requests/{changeRequestId}/accept",
+        "GET /notices",
+        "POST /notices/{noticeId}/read",
+        "POST /staff/appointments/{appointmentId}/cancel",
+        "POST /staff/appointments/{appointmentId}/complete",
+        "POST /staff/appointments/{appointmentId}/confirm",
+        "POST /staff/appointments/{appointmentId}/reject"
+      ]
+    },
+    {
+      "id": "F17",
+      "description": "查看关键操作审计、病历版本、预约变更、文件访问、角色变更",
+      "backend": [
+        {
+          "id": "M04-01",
+          "done": true,
+          "title": "实现审计及全局写幂等",
+          "file": "doc/tasks/shared-services.md",
+          "evidence": [
+            "doc/evidence/M04-01.md"
+          ]
+        },
+        {
+          "id": "M04-07",
+          "done": true,
+          "title": "实现审计和模型运维查询",
+          "file": "doc/tasks/shared-services.md",
+          "evidence": [
+            "doc/evidence/M04-07.md"
+          ]
+        },
+        {
+          "id": "M05-06",
+          "done": true,
+          "title": "实现管理员基础纠错和日志查询",
+          "file": "doc/tasks/pet-health.md",
+          "evidence": [
+            "doc/evidence/M05-06.md"
+          ]
+        },
+        {
+          "id": "M08-03",
+          "done": true,
+          "title": "实现病历修订",
+          "file": "doc/tasks/clinical-records.md",
+          "evidence": [
+            "doc/evidence/M08-03.md"
+          ]
+        },
+        {
+          "id": "M12-08",
+          "done": true,
+          "title": "实现医生协同和后台审计读取",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-08.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-09",
+          "done": true,
+          "title": "实现历史病历与修订页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-09.md"
+          ]
+        },
+        {
+          "id": "M14-10",
+          "done": true,
+          "title": "实现医生宠物档案工作区",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-10.md"
+          ]
+        },
+        {
+          "id": "M14-11",
+          "done": true,
+          "title": "实现关联AI记录与审计页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-11.md"
+          ]
+        },
+        {
+          "id": "M14-18",
+          "done": true,
+          "title": "实现审计与调用元数据页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-18.md"
+          ]
+        },
+        {
+          "id": "M14-20",
+          "done": true,
+          "title": "完成Web真实后端角色流程验收",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-20.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /admin/ai/call-logs",
+        "GET /admin/ai/sessions",
+        "GET /admin/ai/sessions/{sessionId}",
+        "GET /admin/audit-logs",
+        "GET /admin/pets",
+        "GET /admin/pets/{petId}",
+        "PATCH /admin/pets/{petId}",
+        "GET /admin/pets/{petId}/health-logs",
+        "GET /staff/appointments/{appointmentId}/ai-session",
+        "POST /staff/medical-records/{recordId}/revisions"
+      ]
+    },
+    {
+      "id": "F18",
+      "description": "医院运营报表，医生仅本人工作量",
+      "backend": [
+        {
+          "id": "M13-01",
+          "done": true,
+          "title": "实现统一报表时间口径",
+          "file": "doc/tasks/reporting.md",
+          "evidence": [
+            "doc/evidence/M13-01.md"
+          ]
+        },
+        {
+          "id": "M13-02",
+          "done": true,
+          "title": "实现概览、预约与医生统计",
+          "file": "doc/tasks/reporting.md",
+          "evidence": [
+            "doc/evidence/M13-02.md"
+          ]
+        },
+        {
+          "id": "M13-03",
+          "done": true,
+          "title": "实现AI使用、转化与模型用量",
+          "file": "doc/tasks/reporting.md",
+          "evidence": [
+            "doc/evidence/M13-03.md"
+          ]
+        },
+        {
+          "id": "M13-04",
+          "done": true,
+          "title": "实现宠物和健康内容分布",
+          "file": "doc/tasks/reporting.md",
+          "evidence": [
+            "doc/evidence/M13-04.md"
+          ]
+        },
+        {
+          "id": "M13-05",
+          "done": true,
+          "title": "完成报表契约与数据隔离验收",
+          "file": "doc/tasks/reporting.md",
+          "evidence": [
+            "doc/evidence/M13-05.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M14-19",
+          "done": true,
+          "title": "实现医院报表与医生工作量页面",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-19.md"
+          ]
+        },
+        {
+          "id": "M14-20",
+          "done": true,
+          "title": "完成Web真实后端角色流程验收",
+          "file": "doc/tasks/web-console.md",
+          "evidence": [
+            "doc/evidence/M14-20.md"
+          ]
+        }
+      ],
+      "operations": [
+        "GET /admin/reports/ai",
+        "GET /admin/reports/appointments",
+        "GET /admin/reports/content",
+        "GET /admin/reports/doctors",
+        "GET /admin/reports/model-usage",
+        "GET /admin/reports/overview",
+        "GET /admin/reports/pets",
+        "GET /staff/reports/workload"
+      ]
+    },
+    {
+      "id": "F19",
+      "description": "查看/接受隐私告知与 AI 服务告知、撤回 AI 授权",
+      "backend": [
+        {
+          "id": "M03-09",
+          "done": true,
+          "title": "实现授权告知事件",
+          "file": "doc/tasks/identity-access.md",
+          "evidence": [
+            "doc/evidence/M03-09.md"
+          ]
+        },
+        {
+          "id": "M12-01",
+          "done": true,
+          "title": "实现会话生命周期与列表",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-01.md"
+          ]
+        },
+        {
+          "id": "M12-05",
+          "done": true,
+          "title": "接入规则优先问诊worker",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-05.md"
+          ]
+        },
+        {
+          "id": "M12-07",
+          "done": true,
+          "title": "实现失败恢复和显式重试",
+          "file": "doc/tasks/ai-consultation.md",
+          "evidence": [
+            "doc/evidence/M12-07.md"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "id": "M15-02",
+          "done": true,
+          "title": "实现注册登录与授权告知",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-02.md"
+          ]
+        },
+        {
+          "id": "M15-05",
+          "done": true,
+          "title": "实现AI会话列表和消息恢复",
+          "file": "doc/tasks/wechat-miniapp.md",
+          "evidence": [
+            "doc/evidence/M15-05.md"
+          ]
+        }
+      ],
+      "operations": [
+        "POST /ai/messages/{messageId}/retry",
+        "GET /ai/sessions",
+        "POST /ai/sessions",
+        "GET /ai/sessions/{sessionId}",
+        "POST /ai/sessions/{sessionId}/close",
+        "GET /me/consents",
+        "POST /me/consents",
+        "GET /policies/current"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "operation": "GET /admin/ai/call-logs",
+      "owner": "M04-07",
+      "evidence": [
+        "doc/evidence/M04-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0407IT.xml",
+          "name": "com.pethospital.M0407IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/ai/sessions",
+      "owner": "M12-08",
+      "evidence": [
+        "doc/evidence/M12-08.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1208IT.xml",
+          "name": "com.pethospital.M1208IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/ai/sessions/{sessionId}",
+      "owner": "M12-08",
+      "evidence": [
+        "doc/evidence/M12-08.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1208IT.xml",
+          "name": "com.pethospital.M1208IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/audit-logs",
+      "owner": "M04-07",
+      "evidence": [
+        "doc/evidence/M04-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0407IT.xml",
+          "name": "com.pethospital.M0407IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/doctors",
+      "owner": "M06-01",
+      "evidence": [
+        "doc/evidence/M06-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0601IT.xml",
+          "name": "com.pethospital.M0601IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /admin/doctors",
+      "owner": "M06-01",
+      "evidence": [
+        "doc/evidence/M06-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0601IT.xml",
+          "name": "com.pethospital.M0601IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /admin/doctors/{doctorId}",
+      "owner": "M06-01",
+      "evidence": [
+        "doc/evidence/M06-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0601IT.xml",
+          "name": "com.pethospital.M0601IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /admin/doctors/{doctorId}/disable",
+      "owner": "M06-06",
+      "evidence": [
+        "doc/evidence/M06-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0606IT.xml",
+          "name": "com.pethospital.M0606IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /admin/doctors/{doctorId}/enable",
+      "owner": "M06-06",
+      "evidence": [
+        "doc/evidence/M06-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0606IT.xml",
+          "name": "com.pethospital.M0606IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/menus",
+      "owner": "M03-07",
+      "evidence": [
+        "doc/evidence/M03-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0307IT.xml",
+          "name": "com.pethospital.M0307IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /admin/menus",
+      "owner": "M03-07",
+      "evidence": [
+        "doc/evidence/M03-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0307IT.xml",
+          "name": "com.pethospital.M0307IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /admin/menus/{menuId}",
+      "owner": "M03-07",
+      "evidence": [
+        "doc/evidence/M03-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0307IT.xml",
+          "name": "com.pethospital.M0307IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/pets",
+      "owner": "M05-06",
+      "evidence": [
+        "doc/evidence/M05-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0506IT.xml",
+          "name": "com.pethospital.M0506IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/pets/{petId}",
+      "owner": "M05-06",
+      "evidence": [
+        "doc/evidence/M05-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0506IT.xml",
+          "name": "com.pethospital.M0506IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /admin/pets/{petId}",
+      "owner": "M05-06",
+      "evidence": [
+        "doc/evidence/M05-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0506IT.xml",
+          "name": "com.pethospital.M0506IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/pets/{petId}/health-logs",
+      "owner": "M05-06",
+      "evidence": [
+        "doc/evidence/M05-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0506IT.xml",
+          "name": "com.pethospital.M0506IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/reports/ai",
+      "owner": "M13-03",
+      "evidence": [
+        "doc/evidence/M13-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1303IT.xml",
+          "name": "com.pethospital.M1303IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/reports/appointments",
+      "owner": "M13-02",
+      "evidence": [
+        "doc/evidence/M13-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1302IT.xml",
+          "name": "com.pethospital.M1302IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/reports/content",
+      "owner": "M13-04",
+      "evidence": [
+        "doc/evidence/M13-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1304IT.xml",
+          "name": "com.pethospital.M1304IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/reports/doctors",
+      "owner": "M13-02",
+      "evidence": [
+        "doc/evidence/M13-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1302IT.xml",
+          "name": "com.pethospital.M1302IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/reports/model-usage",
+      "owner": "M13-03",
+      "evidence": [
+        "doc/evidence/M13-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1303IT.xml",
+          "name": "com.pethospital.M1303IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/reports/overview",
+      "owner": "M13-02",
+      "evidence": [
+        "doc/evidence/M13-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1302IT.xml",
+          "name": "com.pethospital.M1302IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/reports/pets",
+      "owner": "M13-04",
+      "evidence": [
+        "doc/evidence/M13-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1304IT.xml",
+          "name": "com.pethospital.M1304IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/roles",
+      "owner": "M03-07",
+      "evidence": [
+        "doc/evidence/M03-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0307IT.xml",
+          "name": "com.pethospital.M0307IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /admin/roles",
+      "owner": "M03-07",
+      "evidence": [
+        "doc/evidence/M03-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0307IT.xml",
+          "name": "com.pethospital.M0307IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /admin/roles/{roleId}",
+      "owner": "M03-07",
+      "evidence": [
+        "doc/evidence/M03-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0307IT.xml",
+          "name": "com.pethospital.M0307IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/roles/{roleId}/menus",
+      "owner": "M03-07",
+      "evidence": [
+        "doc/evidence/M03-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0307IT.xml",
+          "name": "com.pethospital.M0307IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PUT /admin/roles/{roleId}/menus",
+      "owner": "M03-07",
+      "evidence": [
+        "doc/evidence/M03-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0307IT.xml",
+          "name": "com.pethospital.M0307IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/users",
+      "owner": "M03-06",
+      "evidence": [
+        "doc/evidence/M03-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0306IT.xml",
+          "name": "com.pethospital.M0306IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /admin/users",
+      "owner": "M03-06",
+      "evidence": [
+        "doc/evidence/M03-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0306IT.xml",
+          "name": "com.pethospital.M0306IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/users/{userId}",
+      "owner": "M03-06",
+      "evidence": [
+        "doc/evidence/M03-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0306IT.xml",
+          "name": "com.pethospital.M0306IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /admin/users/{userId}",
+      "owner": "M03-06",
+      "evidence": [
+        "doc/evidence/M03-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0306IT.xml",
+          "name": "com.pethospital.M0306IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /admin/users/{userId}/disable",
+      "owner": "M03-08",
+      "evidence": [
+        "doc/evidence/M03-08.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0308IT.xml",
+          "name": "com.pethospital.M0308IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /admin/users/{userId}/enable",
+      "owner": "M03-08",
+      "evidence": [
+        "doc/evidence/M03-08.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0308IT.xml",
+          "name": "com.pethospital.M0308IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /admin/users/{userId}/reset-password",
+      "owner": "M03-08",
+      "evidence": [
+        "doc/evidence/M03-08.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0308IT.xml",
+          "name": "com.pethospital.M0308IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /admin/users/{userId}/roles",
+      "owner": "M03-07",
+      "evidence": [
+        "doc/evidence/M03-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0307IT.xml",
+          "name": "com.pethospital.M0307IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PUT /admin/users/{userId}/roles",
+      "owner": "M03-07",
+      "evidence": [
+        "doc/evidence/M03-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0307IT.xml",
+          "name": "com.pethospital.M0307IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /ai/messages/{messageId}",
+      "owner": "M12-02",
+      "evidence": [
+        "doc/evidence/M12-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1202IT.xml",
+          "name": "com.pethospital.M1202IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /ai/messages/{messageId}/references",
+      "owner": "M12-06",
+      "evidence": [
+        "doc/evidence/M12-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1206IT.xml",
+          "name": "com.pethospital.M1206IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /ai/messages/{messageId}/retry",
+      "owner": "M12-07",
+      "evidence": [
+        "doc/evidence/M12-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1207IT.xml",
+          "name": "com.pethospital.M1207IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /ai/sessions",
+      "owner": "M12-01",
+      "evidence": [
+        "doc/evidence/M12-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1201IT.xml",
+          "name": "com.pethospital.M1201IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /ai/sessions",
+      "owner": "M12-01",
+      "evidence": [
+        "doc/evidence/M12-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1201IT.xml",
+          "name": "com.pethospital.M1201IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /ai/sessions/{sessionId}",
+      "owner": "M12-01",
+      "evidence": [
+        "doc/evidence/M12-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1201IT.xml",
+          "name": "com.pethospital.M1201IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /ai/sessions/{sessionId}/close",
+      "owner": "M12-01",
+      "evidence": [
+        "doc/evidence/M12-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1201IT.xml",
+          "name": "com.pethospital.M1201IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /ai/sessions/{sessionId}/messages",
+      "owner": "M12-02",
+      "evidence": [
+        "doc/evidence/M12-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1202IT.xml",
+          "name": "com.pethospital.M1202IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /ai/sessions/{sessionId}/messages",
+      "owner": "M12-02",
+      "evidence": [
+        "doc/evidence/M12-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1202IT.xml",
+          "name": "com.pethospital.M1202IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /appointments",
+      "owner": "M07-03",
+      "evidence": [
+        "doc/evidence/M07-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0703IT.xml",
+          "name": "com.pethospital.M0703IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /appointments",
+      "owner": "M07-02",
+      "evidence": [
+        "doc/evidence/M07-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0702IT.xml",
+          "name": "com.pethospital.M0702IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /appointments/{appointmentId}",
+      "owner": "M07-03",
+      "evidence": [
+        "doc/evidence/M07-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0703IT.xml",
+          "name": "com.pethospital.M0703IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /appointments/{appointmentId}/cancel",
+      "owner": "M07-05",
+      "evidence": [
+        "doc/evidence/M07-05.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0705IT.xml",
+          "name": "com.pethospital.M0705IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /appointments/{appointmentId}/change-requests",
+      "owner": "M07-07",
+      "evidence": [
+        "doc/evidence/M07-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0707IT.xml",
+          "name": "com.pethospital.M0707IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /appointments/{appointmentId}/change-requests",
+      "owner": "M07-07",
+      "evidence": [
+        "doc/evidence/M07-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0707IT.xml",
+          "name": "com.pethospital.M0707IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /auth/logout",
+      "owner": "M03-04",
+      "evidence": [
+        "doc/evidence/M03-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0304IT.xml",
+          "name": "com.pethospital.M0304IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /auth/refresh",
+      "owner": "M03-04",
+      "evidence": [
+        "doc/evidence/M03-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0304IT.xml",
+          "name": "com.pethospital.M0304IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /auth/user/login",
+      "owner": "M03-01",
+      "evidence": [
+        "doc/evidence/M03-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0301IT.xml",
+          "name": "com.pethospital.M0301IT",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /auth/user/register",
+      "owner": "M03-01",
+      "evidence": [
+        "doc/evidence/M03-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0301IT.xml",
+          "name": "com.pethospital.M0301IT",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /auth/web/login",
+      "owner": "M03-01",
+      "evidence": [
+        "doc/evidence/M03-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0301IT.xml",
+          "name": "com.pethospital.M0301IT",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /auth/wechat/login",
+      "owner": "M03-02",
+      "evidence": [
+        "doc/evidence/M03-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0302IT.xml",
+          "name": "com.pethospital.M0302IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0302LiveIT.xml",
+          "name": "com.pethospital.M0302LiveIT",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /change-requests/{changeRequestId}/accept",
+      "owner": "M07-08",
+      "evidence": [
+        "doc/evidence/M07-08.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0708IT.xml",
+          "name": "com.pethospital.M0708IT",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /change-requests/{changeRequestId}/reject",
+      "owner": "M07-09",
+      "evidence": [
+        "doc/evidence/M07-09.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0709IT.xml",
+          "name": "com.pethospital.M0709IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /change-requests/{changeRequestId}/withdraw",
+      "owner": "M07-09",
+      "evidence": [
+        "doc/evidence/M07-09.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0709IT.xml",
+          "name": "com.pethospital.M0709IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /doctors",
+      "owner": "M06-02",
+      "evidence": [
+        "doc/evidence/M06-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0602IT.xml",
+          "name": "com.pethospital.M0602IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /doctors/{doctorId}",
+      "owner": "M06-02",
+      "evidence": [
+        "doc/evidence/M06-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0602IT.xml",
+          "name": "com.pethospital.M0602IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /doctors/{doctorId}/slots",
+      "owner": "M06-05",
+      "evidence": [
+        "doc/evidence/M06-05.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0605IT.xml",
+          "name": "com.pethospital.M0605IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /files",
+      "owner": "M04-03",
+      "evidence": [
+        "doc/evidence/M04-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0403IT.xml",
+          "name": "com.pethospital.M0403IT",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /files/{fileId}",
+      "owner": "M04-03",
+      "evidence": [
+        "doc/evidence/M04-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0403IT.xml",
+          "name": "com.pethospital.M0403IT",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /files/{fileId}/discard",
+      "owner": "M04-05",
+      "evidence": [
+        "doc/evidence/M04-05.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0405IT.xml",
+          "name": "com.pethospital.M0405IT",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /files/{fileId}/download-ticket",
+      "owner": "M04-05",
+      "evidence": [
+        "doc/evidence/M04-05.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0405IT.xml",
+          "name": "com.pethospital.M0405IT",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /health/guides",
+      "owner": "M09-03",
+      "evidence": [
+        "doc/evidence/M09-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0903IT.xml",
+          "name": "com.pethospital.M0903IT",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /health/guides/{guideId}",
+      "owner": "M09-03",
+      "evidence": [
+        "doc/evidence/M09-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0903IT.xml",
+          "name": "com.pethospital.M0903IT",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /health/standards",
+      "owner": "M09-05",
+      "evidence": [
+        "doc/evidence/M09-05.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0905IT.xml",
+          "name": "com.pethospital.M0905IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /hospital",
+      "owner": "M01-06",
+      "evidence": [
+        "doc/evidence/M01-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/surefire-reports/TEST-com.pethospital.FoundationTest.xml",
+          "name": "com.pethospital.FoundationTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "file": "server/target/surefire-reports/TEST-com.pethospital.HospitalLocationTest.xml",
+          "name": "com.pethospital.HospitalLocationTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /me",
+      "owner": "M03-05",
+      "evidence": [
+        "doc/evidence/M03-05.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0305IT.xml",
+          "name": "com.pethospital.M0305IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /me",
+      "owner": "M03-05",
+      "evidence": [
+        "doc/evidence/M03-05.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0305IT.xml",
+          "name": "com.pethospital.M0305IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /me/change-password",
+      "owner": "M03-04",
+      "evidence": [
+        "doc/evidence/M03-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0304IT.xml",
+          "name": "com.pethospital.M0304IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /me/consents",
+      "owner": "M03-09",
+      "evidence": [
+        "doc/evidence/M03-09.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0309IT.xml",
+          "name": "com.pethospital.M0309IT",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /me/consents",
+      "owner": "M03-09",
+      "evidence": [
+        "doc/evidence/M03-09.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0309IT.xml",
+          "name": "com.pethospital.M0309IT",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /me/menus",
+      "owner": "M03-05",
+      "evidence": [
+        "doc/evidence/M03-05.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0305IT.xml",
+          "name": "com.pethospital.M0305IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /medical-records/{recordId}",
+      "owner": "M08-04",
+      "evidence": [
+        "doc/evidence/M08-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0804IT.xml",
+          "name": "com.pethospital.M0804IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /medical-records/{recordId}/versions",
+      "owner": "M08-04",
+      "evidence": [
+        "doc/evidence/M08-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0804IT.xml",
+          "name": "com.pethospital.M0804IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /notices",
+      "owner": "M04-06",
+      "evidence": [
+        "doc/evidence/M04-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0406IT.xml",
+          "name": "com.pethospital.M0406IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /notices/{noticeId}/read",
+      "owner": "M04-06",
+      "evidence": [
+        "doc/evidence/M04-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0406IT.xml",
+          "name": "com.pethospital.M0406IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /pets",
+      "owner": "M05-01",
+      "evidence": [
+        "doc/evidence/M05-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0501IT.xml",
+          "name": "com.pethospital.M0501IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /pets",
+      "owner": "M05-01",
+      "evidence": [
+        "doc/evidence/M05-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0501IT.xml",
+          "name": "com.pethospital.M0501IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /pets/{petId}",
+      "owner": "M05-02",
+      "evidence": [
+        "doc/evidence/M05-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0502IT.xml",
+          "name": "com.pethospital.M0502IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /pets/{petId}",
+      "owner": "M05-02",
+      "evidence": [
+        "doc/evidence/M05-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0502IT.xml",
+          "name": "com.pethospital.M0502IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /pets/{petId}/archive",
+      "owner": "M05-03",
+      "evidence": [
+        "doc/evidence/M05-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0503IT.xml",
+          "name": "com.pethospital.M0503IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /pets/{petId}/health-logs",
+      "owner": "M05-04",
+      "evidence": [
+        "doc/evidence/M05-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0504IT.xml",
+          "name": "com.pethospital.M0504IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /pets/{petId}/health-logs",
+      "owner": "M05-04",
+      "evidence": [
+        "doc/evidence/M05-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0504IT.xml",
+          "name": "com.pethospital.M0504IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /pets/{petId}/health-logs/{logId}",
+      "owner": "M05-04",
+      "evidence": [
+        "doc/evidence/M05-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0504IT.xml",
+          "name": "com.pethospital.M0504IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /pets/{petId}/health-logs/{logId}",
+      "owner": "M05-05",
+      "evidence": [
+        "doc/evidence/M05-05.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0505IT.xml",
+          "name": "com.pethospital.M0505IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /pets/{petId}/medical-records",
+      "owner": "M08-04",
+      "evidence": [
+        "doc/evidence/M08-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0804IT.xml",
+          "name": "com.pethospital.M0804IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /pets/{petId}/timeline",
+      "owner": "M05-07",
+      "evidence": [
+        "doc/evidence/M05-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0507IT.xml",
+          "name": "com.pethospital.M0507IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /policies/current",
+      "owner": "M03-09",
+      "evidence": [
+        "doc/evidence/M03-09.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0309IT.xml",
+          "name": "com.pethospital.M0309IT",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/appointments",
+      "owner": "M07-03",
+      "evidence": [
+        "doc/evidence/M07-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0703IT.xml",
+          "name": "com.pethospital.M0703IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/appointments/{appointmentId}",
+      "owner": "M07-03",
+      "evidence": [
+        "doc/evidence/M07-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0703IT.xml",
+          "name": "com.pethospital.M0703IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/appointments/{appointmentId}/ai-session",
+      "owner": "M12-08",
+      "evidence": [
+        "doc/evidence/M12-08.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1208IT.xml",
+          "name": "com.pethospital.M1208IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/appointments/{appointmentId}/cancel",
+      "owner": "M07-05",
+      "evidence": [
+        "doc/evidence/M07-05.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0705IT.xml",
+          "name": "com.pethospital.M0705IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/appointments/{appointmentId}/change-requests",
+      "owner": "M07-07",
+      "evidence": [
+        "doc/evidence/M07-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0707IT.xml",
+          "name": "com.pethospital.M0707IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/appointments/{appointmentId}/change-requests",
+      "owner": "M07-07",
+      "evidence": [
+        "doc/evidence/M07-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0707IT.xml",
+          "name": "com.pethospital.M0707IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/appointments/{appointmentId}/complete",
+      "owner": "M08-02",
+      "evidence": [
+        "doc/evidence/M08-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0802IT.xml",
+          "name": "com.pethospital.M0802IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/appointments/{appointmentId}/confirm",
+      "owner": "M07-04",
+      "evidence": [
+        "doc/evidence/M07-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0704IT.xml",
+          "name": "com.pethospital.M0704IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/appointments/{appointmentId}/medical-draft",
+      "owner": "M08-01",
+      "evidence": [
+        "doc/evidence/M08-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0801IT.xml",
+          "name": "com.pethospital.M0801IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PUT /staff/appointments/{appointmentId}/medical-draft",
+      "owner": "M08-01",
+      "evidence": [
+        "doc/evidence/M08-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0801IT.xml",
+          "name": "com.pethospital.M0801IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/appointments/{appointmentId}/no-show",
+      "owner": "M07-06",
+      "evidence": [
+        "doc/evidence/M07-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0706IT.xml",
+          "name": "com.pethospital.M0706IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/appointments/{appointmentId}/reject",
+      "owner": "M07-04",
+      "evidence": [
+        "doc/evidence/M07-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0704IT.xml",
+          "name": "com.pethospital.M0704IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/appointments/{appointmentId}/start",
+      "owner": "M07-06",
+      "evidence": [
+        "doc/evidence/M07-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0706IT.xml",
+          "name": "com.pethospital.M0706IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/appointments/{appointmentId}/status-logs",
+      "owner": "M07-03",
+      "evidence": [
+        "doc/evidence/M07-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0703IT.xml",
+          "name": "com.pethospital.M0703IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/dashboard",
+      "owner": "M06-07",
+      "evidence": [
+        "doc/evidence/M06-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0607IT.xml",
+          "name": "com.pethospital.M0607IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/doctor-profile",
+      "owner": "M06-01",
+      "evidence": [
+        "doc/evidence/M06-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0601IT.xml",
+          "name": "com.pethospital.M0601IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /staff/doctor-profile",
+      "owner": "M06-01",
+      "evidence": [
+        "doc/evidence/M06-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0601IT.xml",
+          "name": "com.pethospital.M0601IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/health/guides",
+      "owner": "M09-01",
+      "evidence": [
+        "doc/evidence/M09-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0901IT.xml",
+          "name": "com.pethospital.M0901IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/health/guides",
+      "owner": "M09-01",
+      "evidence": [
+        "doc/evidence/M09-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0901IT.xml",
+          "name": "com.pethospital.M0901IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/health/guides/{guideId}",
+      "owner": "M09-01",
+      "evidence": [
+        "doc/evidence/M09-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0901IT.xml",
+          "name": "com.pethospital.M0901IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /staff/health/guides/{guideId}",
+      "owner": "M09-01",
+      "evidence": [
+        "doc/evidence/M09-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0901IT.xml",
+          "name": "com.pethospital.M0901IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/health/guides/{guideId}/offline",
+      "owner": "M09-02",
+      "evidence": [
+        "doc/evidence/M09-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0902IT.xml",
+          "name": "com.pethospital.M0902IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/health/guides/{guideId}/publish",
+      "owner": "M09-02",
+      "evidence": [
+        "doc/evidence/M09-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0902IT.xml",
+          "name": "com.pethospital.M0902IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/health/standards",
+      "owner": "M09-04",
+      "evidence": [
+        "doc/evidence/M09-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0904IT.xml",
+          "name": "com.pethospital.M0904IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/health/standards",
+      "owner": "M09-04",
+      "evidence": [
+        "doc/evidence/M09-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0904IT.xml",
+          "name": "com.pethospital.M0904IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/health/standards/{standardId}",
+      "owner": "M09-04",
+      "evidence": [
+        "doc/evidence/M09-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0904IT.xml",
+          "name": "com.pethospital.M0904IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /staff/health/standards/{standardId}",
+      "owner": "M09-04",
+      "evidence": [
+        "doc/evidence/M09-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0904IT.xml",
+          "name": "com.pethospital.M0904IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/health/standards/{standardId}/offline",
+      "owner": "M09-05",
+      "evidence": [
+        "doc/evidence/M09-05.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0905IT.xml",
+          "name": "com.pethospital.M0905IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/health/standards/{standardId}/publish",
+      "owner": "M09-05",
+      "evidence": [
+        "doc/evidence/M09-05.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0905IT.xml",
+          "name": "com.pethospital.M0905IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/knowledge/documents",
+      "owner": "M11-01",
+      "evidence": [
+        "doc/evidence/M11-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1101IT.xml",
+          "name": "com.pethospital.M1101IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/knowledge/documents",
+      "owner": "M11-01",
+      "evidence": [
+        "doc/evidence/M11-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1101IT.xml",
+          "name": "com.pethospital.M1101IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/knowledge/documents/{documentId}",
+      "owner": "M11-01",
+      "evidence": [
+        "doc/evidence/M11-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1101IT.xml",
+          "name": "com.pethospital.M1101IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /staff/knowledge/documents/{documentId}",
+      "owner": "M11-01",
+      "evidence": [
+        "doc/evidence/M11-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1101IT.xml",
+          "name": "com.pethospital.M1101IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/knowledge/documents/{documentId}/offline",
+      "owner": "M11-07",
+      "evidence": [
+        "doc/evidence/M11-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1107IT.xml",
+          "name": "com.pethospital.M1107IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/knowledge/documents/{documentId}/publish",
+      "owner": "M11-07",
+      "evidence": [
+        "doc/evidence/M11-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1107IT.xml",
+          "name": "com.pethospital.M1107IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/knowledge/documents/{documentId}/versions",
+      "owner": "M11-01",
+      "evidence": [
+        "doc/evidence/M11-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1101IT.xml",
+          "name": "com.pethospital.M1101IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/knowledge/documents/{documentId}/versions",
+      "owner": "M11-01",
+      "evidence": [
+        "doc/evidence/M11-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1101IT.xml",
+          "name": "com.pethospital.M1101IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/knowledge/index-jobs/{jobId}",
+      "owner": "M11-06",
+      "evidence": [
+        "doc/evidence/M11-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1106IT.xml",
+          "name": "com.pethospital.M1106IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/knowledge/search-preview",
+      "owner": "M11-08",
+      "evidence": [
+        "doc/evidence/M11-08.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1108IT.xml",
+          "name": "com.pethospital.M1108IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/knowledge/versions/{knowledgeVersionId}",
+      "owner": "M11-01",
+      "evidence": [
+        "doc/evidence/M11-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1101IT.xml",
+          "name": "com.pethospital.M1101IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /staff/knowledge/versions/{knowledgeVersionId}",
+      "owner": "M11-01",
+      "evidence": [
+        "doc/evidence/M11-01.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1101IT.xml",
+          "name": "com.pethospital.M1101IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/knowledge/versions/{knowledgeVersionId}/index-jobs",
+      "owner": "M11-06",
+      "evidence": [
+        "doc/evidence/M11-06.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1106IT.xml",
+          "name": "com.pethospital.M1106IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/knowledge/versions/{knowledgeVersionId}/review",
+      "owner": "M11-02",
+      "evidence": [
+        "doc/evidence/M11-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1102IT.xml",
+          "name": "com.pethospital.M1102IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/knowledge/versions/{knowledgeVersionId}/submit-review",
+      "owner": "M11-02",
+      "evidence": [
+        "doc/evidence/M11-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1102IT.xml",
+          "name": "com.pethospital.M1102IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/medical-records/{recordId}/revisions",
+      "owner": "M08-03",
+      "evidence": [
+        "doc/evidence/M08-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0803IT.xml",
+          "name": "com.pethospital.M0803IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/pets",
+      "owner": "M06-07",
+      "evidence": [
+        "doc/evidence/M06-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0607IT.xml",
+          "name": "com.pethospital.M0607IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/pets/{petId}",
+      "owner": "M06-07",
+      "evidence": [
+        "doc/evidence/M06-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0607IT.xml",
+          "name": "com.pethospital.M0607IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/pets/{petId}/health-logs",
+      "owner": "M06-07",
+      "evidence": [
+        "doc/evidence/M06-07.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0607IT.xml",
+          "name": "com.pethospital.M0607IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/pets/{petId}/medical-records",
+      "owner": "M08-04",
+      "evidence": [
+        "doc/evidence/M08-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0804IT.xml",
+          "name": "com.pethospital.M0804IT",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/reports/workload",
+      "owner": "M13-02",
+      "evidence": [
+        "doc/evidence/M13-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1302IT.xml",
+          "name": "com.pethospital.M1302IT",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/slots",
+      "owner": "M06-03",
+      "evidence": [
+        "doc/evidence/M06-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0603IT.xml",
+          "name": "com.pethospital.M0603IT",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/slots",
+      "owner": "M06-03",
+      "evidence": [
+        "doc/evidence/M06-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0603IT.xml",
+          "name": "com.pethospital.M0603IT",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /staff/slots/{slotId}",
+      "owner": "M06-04",
+      "evidence": [
+        "doc/evidence/M06-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0604IT.xml",
+          "name": "com.pethospital.M0604IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/slots/{slotId}/close",
+      "owner": "M06-04",
+      "evidence": [
+        "doc/evidence/M06-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0604IT.xml",
+          "name": "com.pethospital.M0604IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/slots/{slotId}/open",
+      "owner": "M06-04",
+      "evidence": [
+        "doc/evidence/M06-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M0604IT.xml",
+          "name": "com.pethospital.M0604IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/triage-rules",
+      "owner": "M10-02",
+      "evidence": [
+        "doc/evidence/M10-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1002IT.xml",
+          "name": "com.pethospital.M1002IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/triage-rules",
+      "owner": "M10-02",
+      "evidence": [
+        "doc/evidence/M10-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1002IT.xml",
+          "name": "com.pethospital.M1002IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "GET /staff/triage-rules/{ruleId}",
+      "owner": "M10-02",
+      "evidence": [
+        "doc/evidence/M10-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1002IT.xml",
+          "name": "com.pethospital.M1002IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "PATCH /staff/triage-rules/{ruleId}",
+      "owner": "M10-02",
+      "evidence": [
+        "doc/evidence/M10-02.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1002IT.xml",
+          "name": "com.pethospital.M1002IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/triage-rules/{ruleId}/disable",
+      "owner": "M10-04",
+      "evidence": [
+        "doc/evidence/M10-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1004IT.xml",
+          "name": "com.pethospital.M1004IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/triage-rules/{ruleId}/enable",
+      "owner": "M10-04",
+      "evidence": [
+        "doc/evidence/M10-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1004IT.xml",
+          "name": "com.pethospital.M1004IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/triage-rules/{ruleId}/review",
+      "owner": "M10-03",
+      "evidence": [
+        "doc/evidence/M10-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1003IT.xml",
+          "name": "com.pethospital.M1003IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/triage-rules/{ruleId}/submit-review",
+      "owner": "M10-03",
+      "evidence": [
+        "doc/evidence/M10-03.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1003IT.xml",
+          "name": "com.pethospital.M1003IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    },
+    {
+      "operation": "POST /staff/triage-rules/test",
+      "owner": "M10-04",
+      "evidence": [
+        "doc/evidence/M10-04.md"
+      ],
+      "tests": [
+        {
+          "file": "server/target/failsafe-reports/TEST-com.pethospital.M1004IT.xml",
+          "name": "com.pethospital.M1004IT",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "testScope": "责任任务的实际通过套件；不推定逐HTTP动作命中次数或分支覆盖率"
+    }
+  ],
+  "structure": {
+    "registeredOperations": 158,
+    "tables": [
+      "ai_call_log",
+      "ai_message",
+      "ai_reference",
+      "ai_session",
+      "appointment",
+      "appointment_change_request",
+      "appointment_status_log",
+      "audit_log",
+      "auth_session",
+      "consent_record",
+      "doctor_profile",
+      "doctor_slot",
+      "file_binding",
+      "file_object",
+      "guide_view_event",
+      "health_guide",
+      "health_standard",
+      "knowledge_chunk",
+      "knowledge_document",
+      "knowledge_index_job",
+      "knowledge_version",
+      "medical_record",
+      "medical_record_version",
+      "pet",
+      "pet_health_log",
+      "sys_menu",
+      "sys_role",
+      "sys_role_menu",
+      "sys_user",
+      "sys_user_role",
+      "triage_event",
+      "triage_rule",
+      "user_notice"
+    ],
+    "migrations": [
+      {
+        "version": "1",
+        "success": true
+      },
+      {
+        "version": "2",
+        "success": true
+      },
+      {
+        "version": "3",
+        "success": true
+      },
+      {
+        "version": "4",
+        "success": true
+      },
+      {
+        "version": "5",
+        "success": true
+      },
+      {
+        "version": "6",
+        "success": true
+      },
+      {
+        "version": "7",
+        "success": true
+      },
+      {
+        "version": "8",
+        "success": true
+      }
+    ],
+    "numericIdentifierFields": 0,
+    "numericIdentifierParameters": 0
+  },
+  "routeInvocationCoverage": {
+    "measured": false,
+    "reason": "JUnit套件通过不能换算为每个HTTP动作的独立调用命中率；未将未计量误报为零未测"
+  }
+}

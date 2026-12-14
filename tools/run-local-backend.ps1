@@ -2,6 +2,8 @@
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path $PSScriptRoot -Parent
 $sources=@((Join-Path $projectRoot '.env'),(Join-Path $projectRoot '.local/demo-services.env'))
+$profileKey=Join-Path $projectRoot '.local/profile-phone.env'
+if(Test-Path -LiteralPath $profileKey){$sources=@($profileKey)+$sources}
 $previousLocalEnv=@{}
 try{
  foreach($source in $sources){
@@ -10,6 +12,8 @@ try{
    if([string]::IsNullOrWhiteSpace($line) -or $line.TrimStart().StartsWith('#')){continue}
    if($line -notmatch '^([A-Za-z_][A-Za-z0-9_]*)=(.*)$'){throw 'Invalid local environment entry.'}
    $key=$matches[1];$value=$matches[2]
+   if($key -eq 'PROFILE_PHONE_KEY_BASE64' -and [string]::IsNullOrWhiteSpace($value) -and
+      ![string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($key,'Process'))){continue}
    if(!$previousLocalEnv.ContainsKey($key)){$previousLocalEnv[$key]=[Environment]::GetEnvironmentVariable($key,'Process')}
    [Environment]::SetEnvironmentVariable($key,$value,'Process')
   }

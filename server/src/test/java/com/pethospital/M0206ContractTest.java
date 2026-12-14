@@ -245,6 +245,11 @@ class M0206ContractTest {
             .isEqualTo("ConsentCommand");
         assertThat(operation(frozen, "POST /files/{fileId}/download-ticket")
             .path("x-request-schema").asText()).isEqualTo("FileDownloadTicketInput");
+        JsonNode ticketView = frozen.path("components").path("schemas").path("FileDownloadTicketView");
+        Set<String> publicTicketFields = new LinkedHashSet<>();
+        ticketView.path("properties").fieldNames().forEachRemaining(publicTicketFields::add);
+        assertThat(publicTicketFields).containsExactlyInAnyOrder("url", "expiresAt");
+        assertThat(ticketView.path("additionalProperties").asBoolean()).isFalse();
         assertThat(operation(frozen, "POST /files/{fileId}/discard")
             .path("x-response-schema").asText()).isEqualTo("FileDiscardResponse");
         assertThat(operation(frozen, "GET /notices").path("x-response-schema").asText())
@@ -474,6 +479,12 @@ class M0206ContractTest {
             .getResponse()
             .getContentAsString();
         JsonNode runtime = objectMapper.readTree(runtimeJson);
+
+        Set<String> exportedTicketFields = new LinkedHashSet<>();
+        runtime.path("components").path("schemas").path("DownloadTicketView").path("properties")
+            .fieldNames().forEachRemaining(exportedTicketFields::add);
+        assertThat(exportedTicketFields).containsExactlyInAnyOrder("url", "expiresAt");
+        assertThat(runtime.path("components").path("schemas").has("DownloadAuditReceipt")).isFalse();
 
         Set<String> exported = operations(runtime.path("paths"), "/api/v1");
         assertThat(exported).containsExactlyInAnyOrderElementsOf(IMPLEMENTED_OPERATIONS);

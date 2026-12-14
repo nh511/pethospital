@@ -308,7 +308,7 @@ StandardInput 对应 name/speciesCode/ageMinMonths?/ageMaxMonths?/metricCode/uni
 |---|---|---|---|
 | POST | /files | 登录且有 purpose 对应上传权限 | multipart file/purpose；校验后 201 返回 FileView |
 | GET | /files/{fileId} | 上传者或业务授权者 | 元数据、校验状态，不返回 objectKey |
-| POST | /files/{fileId}/download-ticket | 业务授权者 | businessType/businessId；返回短时 URL 和 expiresAt，记访问审计 |
+| POST | /files/{fileId}/download-ticket | 业务授权者 | businessType/businessId；每次重验授权并返回新签名URL和expiresAt。同键同请求仅幂等访问审计，同键异请求409；不落库或重放旧签名，兼容既有审计 |
 | POST | /files/{fileId}/discard | 上传者 | 仅未绑定文件；转 DELETED 并异步清理物理内容 |
 | GET | /notices | 本人 | unread、分页；仅脱敏提醒 |
 | POST | /notices/{noticeId}/read | 本人 | 标记已读，重复调用无副作用 |

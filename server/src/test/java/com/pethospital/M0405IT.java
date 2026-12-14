@@ -14,6 +14,7 @@ import com.pethospital.shared.FileDtos.DiscardRequest;
 import com.pethospital.shared.FileDtos.DownloadTicketRequest;
 import com.pethospital.shared.FileService;
 import com.pethospital.shared.ObjectStorageAdapter;
+import com.pethospital.shared.RequestHasher;
 import com.pethospital.testing.MySqlTestContainer;
 import com.pethospital.testing.TestTags;
 import java.net.URI;
@@ -24,6 +25,10 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +36,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrint;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -43,7 +49,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @Tag(TestTags.MYSQL_IT)
 @Tag("real-s3")
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(print = MockMvcPrint.NONE)
 @SpringBootTest(properties = {
     "springdoc.api-docs.enabled=false",
     "identity.jwt.allow-ephemeral=true",
@@ -86,6 +92,9 @@ class M0405IT {
 
     @Autowired
     ObjectMapper objectMapper;
+
+    @Autowired
+    RequestHasher hashes;
 
     @BeforeEach
     void resetFixtures() {
@@ -158,8 +167,82 @@ class M0405IT {
     }
 
     @AfterAll
-    static void stopIsolatedMySql() {
-        MYSQL.close();
+    static void stopIsolatedMySql(@Autowired DataSource dataSource) throws Exception {
+        MYSQL.close(dataSource);
+    }
+
+    @Test
+    void sameTicketKeyReissuesFreshCredentialWithoutDuplicateAuditAndConflictsWithAnotherRequest() throws Exception {
+        authenticate(OWNER, "MINI", "USER");
+        String key = "m0405-ticket-replay-fixed";
+        var request = new DownloadTicketRequest(null, null);
+        var first = files.downloadTicket(UNBOUND_FILE, request, key);
+        TimeUnit.MILLISECONDS.sleep(1100);
+        var second = files.downloadTicket(UNBOUND_FILE, request, key);
+        assertThat(Instant.parse(second.expiresAt())).isAfter(Instant.parse(first.expiresAt()));
+        assertThat(get(URI.create(first.url())).body()).isEqualTo(CONTENT);
+        var read = get(URI.create(second.url()));
+        assertThat(read.statusCode()).isEqualTo(200);
+        assertThat(read.body()).isEqualTo(CONTENT);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM audit_log WHERE actor_user_id=? AND operation_key=?", Integer.class, OWNER, key)).isEqualTo(1);
+        String audit = jdbc.queryForObject("SELECT after_json FROM audit_log WHERE actor_user_id=? AND operation_key=?", String.class, OWNER, key);
+        assertThat(audit).doesNotContain("X-Amz", "http://", "https://", "url");
+        assertThatThrownBy(() -> files.downloadTicket(BOUND_FILE, new DownloadTicketRequest("HEALTH_LOG", Long.toString(HEALTH_LOG)), key))
+            .isInstanceOfSatisfying(BusinessException.class, failure -> {
+                assertThat(failure.status.value()).isEqualTo(409);
+                assertThat(failure.code).isEqualTo("IDEMPOTENCY_CONFLICT");
+            });
+    }
+
+    @Test
+    void legacyTicketAuditWithoutReplayPayloadCanRenewWithoutModifyingHistoricalAudit() throws Exception {
+        String key = "m0405-legacy-ticket-key";
+        var request = new DownloadTicketRequest(null, null);
+        jdbc.update("""
+            INSERT INTO audit_log(id,actor_user_id,actor_type,action,resource_type,resource_id,after_json,
+                trace_id,operation_key,request_hash,result)
+            VALUES(950501,?,'USER','FILE_DOWNLOAD_TICKET','FILE_OBJECT',?,
+                JSON_OBJECT('expiresAt','2020-01-01T00:00:00Z'),'m0405-legacy-trace',?,?,'SUCCESS')
+            """, OWNER, UNBOUND_FILE, key,
+            hashes.hash("POST", "/api/v1/files/" + UNBOUND_FILE + "/download-ticket", request));
+        authenticate(OWNER, "MINI", "USER");
+        var ticket = files.downloadTicket(UNBOUND_FILE, request, key);
+        var response = get(URI.create(ticket.url()));
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).isEqualTo(CONTENT);
+        assertThat(Instant.parse(ticket.expiresAt())).isAfter(Instant.now());
+        assertThat(jdbc.queryForObject("SELECT JSON_UNQUOTE(JSON_EXTRACT(after_json,'$.expiresAt')) FROM audit_log WHERE id=950501", String.class))
+            .isEqualTo("2020-01-01T00:00:00Z");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM audit_log WHERE actor_user_id=? AND operation_key=?", Integer.class, OWNER, key)).isEqualTo(1);
+    }
+
+    @Test
+    void concurrentTicketReplayIsSingleAuditAndLostBindingStillDeniesReplay() throws Exception {
+        String key = "m0405-concurrent-ticket";
+        try (var threads = Executors.newFixedThreadPool(2)) {
+            var ready = new CountDownLatch(2);
+            var start = new CountDownLatch(1);
+            var work = (java.util.concurrent.Callable<String>) () -> {
+                authenticate(OWNER, "MINI", "USER");
+                try {
+                    ready.countDown();
+                    if (!start.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("ticket race did not start");
+                    return files.downloadTicket(BOUND_FILE, new DownloadTicketRequest("HEALTH_LOG", Long.toString(HEALTH_LOG)), key).url();
+                }
+                finally { SecurityContextHolder.clearContext(); }
+            };
+            var first = threads.submit(work);
+            var second = threads.submit(work);
+            assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+            assertThat(get(URI.create(first.get(15, TimeUnit.SECONDS))).statusCode()).isEqualTo(200);
+            assertThat(get(URI.create(second.get(15, TimeUnit.SECONDS))).statusCode()).isEqualTo(200);
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM audit_log WHERE actor_user_id=? AND operation_key=?", Integer.class, OWNER, key)).isEqualTo(1);
+        jdbc.update("DELETE FROM file_binding WHERE file_id=? AND business_type='HEALTH_LOG'", BOUND_FILE);
+        authenticate(OWNER, "MINI", "USER");
+        assertDenied(() -> files.downloadTicket(BOUND_FILE, new DownloadTicketRequest("HEALTH_LOG", Long.toString(HEALTH_LOG)), key));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM audit_log WHERE actor_user_id=? AND operation_key=?", Integer.class, OWNER, key)).isEqualTo(1);
     }
 
     @Test

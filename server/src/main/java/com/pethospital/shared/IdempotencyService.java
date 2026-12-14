@@ -10,6 +10,7 @@ import com.pethospital.shared.AuditDtos.IdempotentResult;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.function.Function;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
@@ -41,6 +42,17 @@ public class IdempotencyService {
         IdempotencyCommand command,
         Class<T> resultType,
         Supplier<IdempotentResult<T>> operation
+    ) {
+        return execute(command, resultType, operation, null);
+    }
+
+    /** Resource-backed ephemeral reads may reload a non-secret receipt after replay validation. */
+    @Transactional
+    public <T> T execute(
+        IdempotencyCommand command,
+        Class<T> resultType,
+        Supplier<IdempotentResult<T>> operation,
+        Function<Long, T> replayResource
     ) {
         Objects.requireNonNull(command, "command");
         Objects.requireNonNull(resultType, "resultType");
@@ -76,7 +88,8 @@ public class IdempotencyService {
         }
         if (stored.id() != candidateId) {
             verifyReplay(command, requestHash, stored);
-            return replay(stored.afterJson(), resultType);
+            return replayResource == null ? replay(stored.afterJson(), resultType)
+                : Objects.requireNonNull(replayResource.apply(stored.resourceId()), "replayed resource receipt");
         }
 
         IdempotentResult<T> result = Objects.requireNonNull(operation.get(), "operation result");

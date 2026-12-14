@@ -8,9 +8,6 @@ import com.pethospital.identity.ResourceAccessPolicy;
 import com.pethospital.identity.ResourceAccessPolicy.MedicalAccess;
 import com.pethospital.identity.ResourceAccessPolicy.PetAccess;
 import com.pethospital.persistence.CrossTableRelationGuard.FileBusinessType;
-import com.pethospital.shared.AuditDtos.AuditEvent;
-import com.pethospital.shared.AuditDtos.AuditResult;
-import com.pethospital.shared.AuditDtos.ResourceReference;
 import com.pethospital.shared.FileDtos.DiscardRequest;
 import com.pethospital.shared.FileDtos.DiscardView;
 import com.pethospital.shared.FileDtos.DownloadTicketRequest;
@@ -54,8 +51,6 @@ public class FileService {
     private final ObjectMapper objectMapper;
     private final Clock clock;
     private final ResourceAccessPolicy accessPolicy;
-    private final AuditService audit;
-    private final RequestHasher requestHasher;
 
     public FileService(
         ObjectProvider<DataSource> dataSourceProvider,
@@ -65,9 +60,7 @@ public class FileService {
         IdempotencyService idempotency,
         ObjectMapper objectMapper,
         Clock clock,
-        ResourceAccessPolicy accessPolicy,
-        AuditService audit,
-        RequestHasher requestHasher
+        ResourceAccessPolicy accessPolicy
     ) {
         this.dataSourceProvider = dataSourceProvider;
         this.storageProvider = storageProvider;
@@ -77,8 +70,6 @@ public class FileService {
         this.objectMapper = objectMapper;
         this.clock = clock;
         this.accessPolicy = accessPolicy;
-        this.audit = audit;
-        this.requestHasher = requestHasher;
     }
 
     public FileView upload(MultipartFile file, String purposeText, String operationKey) {
@@ -166,14 +157,14 @@ public class FileService {
             }
         }
         ObjectStorageAdapter.DownloadTicket ticket = storage().presignDownload(file.objectKey());
-        audit.append(new AuditEvent(
-            actor.userId(), actorType(actor), "FILE_DOWNLOAD_TICKET",
-            new ResourceReference("FILE_OBJECT", fileId), null,
-            objectMapper.valueToTree(Map.of("expiresAt", ticket.expiresAt().toString())),
-            null, operationKey,
-            requestHasher.hash("POST", "/api/v1/files/" + fileId + "/download-ticket", request),
-            AuditResult.SUCCESS, null
-        ));
+        // Recheck authorization above on every attempt. Only the non-secret audit
+        // receipt is replayed; never store or return a previous signed credential.
+        var command = new IdempotencyCommand(actor.userId(), actorType(actor), "FILE_DOWNLOAD_TICKET", "FILE_OBJECT",
+            "POST", "/api/v1/files/" + fileId + "/download-ticket", operationKey, request, null, null, null);
+        idempotency.execute(command, DownloadAuditReceipt.class, () -> new IdempotentResult<>(
+            new DownloadAuditReceipt(Long.toString(fileId)), fileId,
+            objectMapper.valueToTree(Map.of("expiresAt", ticket.expiresAt().toString()))),
+            resourceId -> new DownloadAuditReceipt(Long.toString(resourceId)));
         return new DownloadTicketView(ticket.url().toString(), ticket.expiresAt().toString());
     }
 
@@ -499,6 +490,8 @@ public class FileService {
     }
 
     private record DownloadRow(long id, long uploaderUserId, String objectKey) { }
+
+    public record DownloadAuditReceipt(String fileId) { }
 
     private record BindingRow(
         FileBusinessType type,

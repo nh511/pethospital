@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import javax.sql.DataSource;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
@@ -99,9 +100,13 @@ class M1110IT {
     }
 
     @AfterAll
-    static void cleanup() {
-        try (MYSQL; QDRANT; EMBEDDING) {
-            // Containers hold only test fixtures.
+    static void cleanup(@Autowired DataSource dataSource) throws Exception {
+        try {
+            MYSQL.close(dataSource);
+        } finally {
+            try (QDRANT; EMBEDDING) {
+                // Containers hold only test fixtures.
+            }
         }
     }
 

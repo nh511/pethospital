@@ -5207,8 +5207,8 @@
         "tags": [
           "M04"
         ],
-        "summary": "businessType/businessId；返回短时 URL 和 expiresAt，记访问审计",
-        "description": "权限：业务授权者。businessType/businessId；返回短时 URL 和 expiresAt，记访问审计",
+        "summary": "businessType/businessId；每次重验授权并返回新签名URL和expiresAt。同键同请求仅幂等访问审计，同键异请求409；不落库或重放旧签名，兼容既有审计",
+        "description": "权限：业务授权者。businessType/businessId；每次重验授权并返回新签名URL和expiresAt。同键同请求仅幂等访问审计，同键异请求409；不落库或重放旧签名，兼容既有审计",
         "security": [
           {
             "BearerAuth": []
